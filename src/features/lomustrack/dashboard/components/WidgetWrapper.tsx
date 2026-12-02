@@ -174,11 +174,12 @@ export function WidgetWrapper({
         };
       case WidgetType.GOAL_REVENUE:
         return {
+          goalKey: WidgetType.GOAL_REVENUE,
           title: "Meta Diária / Faturamento Líquido",
           metricLabel: "Faturamento Líquido",
           tooltip: "Progresso da meta diária de faturamento líquido",
           currentValue: revenue,
-          goalValue: Number(widget.config?.goalValue) || 1000,
+          goalValue: Number(widget.config?.goalValue ?? 0),
           repeatDays: (widget.config?.repeatDays as string) || "15",
           validUntil: widget.config?.validUntil as string | undefined,
           onUpdateGoal: (newGoal: number, repeatDays: string, validUntil: string) =>
@@ -191,11 +192,12 @@ export function WidgetWrapper({
         };
       case WidgetType.GOAL_PROFIT:
         return {
+          goalKey: WidgetType.GOAL_PROFIT,
           title: "Meta Diária / Lucro",
           metricLabel: "Lucro",
           tooltip: "Progresso da meta diária de lucro líquido",
           currentValue: profit,
-          goalValue: Number(widget.config?.goalValue) || 100,
+          goalValue: Number(widget.config?.goalValue ?? 0),
           repeatDays: (widget.config?.repeatDays as string) || "15",
           validUntil: widget.config?.validUntil as string | undefined,
           onUpdateGoal: (newGoal: number, repeatDays: string, validUntil: string) =>

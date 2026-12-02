@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchFunnelData } from "@/services/funnel";
 import type { DashboardFilters } from "@/hooks/use-dashboard";
+import { parseProductFilterValue } from "@/utils/product-filter";
 
 interface FunnelStep {
   label: string;
@@ -36,8 +37,12 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
     )
       .then((products) => {
         if (cancelled) return;
+        const pf = filters?.product ? parseProductFilterValue(filters.product) : {};
+        const filteredProducts = pf.product_id
+          ? (products ?? []).filter((p) => String(p.productId) === String(pf.product_id))
+          : (products ?? []);
         const stageTotals = new Map<string, number>();
-        for (const p of products ?? []) {
+        for (const p of filteredProducts) {
           for (const st of p.stages ?? []) {
             stageTotals.set(st.name, (stageTotals.get(st.name) ?? 0) + (st.value || 0));
           }

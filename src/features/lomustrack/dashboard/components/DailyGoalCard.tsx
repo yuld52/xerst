@@ -20,6 +20,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { fmtFull } from "@/utils/format";
+import { convertFromBRL, convertToBRL } from "@/lib/currencySettings";
 
 const REPEAT_OPTIONS = [
   { value: "1", label: "Apenas hoje" },
@@ -49,7 +50,6 @@ function parseGoalInput(raw: string): number | null {
   const hasDot = cleaned.includes(".");
 
   if (hasComma && hasDot) {
-    // Assume last separator is decimal
     if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
       normalized = cleaned.replace(/\./g, "").replace(",", ".");
     } else {
@@ -60,11 +60,38 @@ function parseGoalInput(raw: string): number | null {
   }
 
   const parsed = Number(normalized);
-  if (Number.isNaN(parsed) || parsed <= 0) return null;
+  if (Number.isNaN(parsed) || parsed < 0) return null;
   return parsed;
 }
 
+interface StoredGoal {
+  goalValue: number;
+  repeatDays: string;
+  validUntil?: string;
+}
+
+function loadStoredGoal(goalKey?: string): StoredGoal | null {
+  if (!goalKey || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(`dashboard-goal-${goalKey}`);
+    if (raw) return JSON.parse(raw) as StoredGoal;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function saveStoredGoal(goalKey: string | undefined, data: StoredGoal) {
+  if (!goalKey || typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(`dashboard-goal-${goalKey}`, JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 interface DailyGoalCardProps {
+  goalKey?: string;
   title: string;
   metricLabel?: string;
   tooltip: string;
@@ -76,21 +103,27 @@ interface DailyGoalCardProps {
 }
 
 export function DailyGoalCard({
+  goalKey,
   title,
   metricLabel = "Lucro",
   tooltip,
   currentValue,
-  goalValue = 100,
+  goalValue = 0,
   repeatDays = "15",
   validUntil,
   onUpdateGoal,
 }: DailyGoalCardProps) {
-  const [open, setOpen] = useState(false);
-  const [localGoal, setLocalGoal] = useState<number>(goalValue > 0 ? goalValue : 100);
-  const [localRepeat, setLocalRepeat] = useState<string>(repeatDays);
-  const [localValidUntil, setLocalValidUntil] = useState<string | undefined>(validUntil);
+  const stored = loadStoredGoal(goalKey);
+  const initialGoal = goalValue > 0 ? goalValue : stored?.goalValue ?? 0;
+  const initialRepeat = stored?.repeatDays ?? repeatDays;
+  const initialValidUntil = validUntil ?? stored?.validUntil;
 
-  const [inputGoal, setInputGoal] = useState(String(localGoal));
+  const [open, setOpen] = useState(false);
+  const [localGoal, setLocalGoal] = useState<number>(initialGoal);
+  const [localRepeat, setLocalRepeat] = useState<string>(initialRepeat);
+  const [localValidUntil, setLocalValidUntil] = useState<string | undefined>(initialValidUntil);
+
+  const [inputGoal, setInputGoal] = useState("0");
   const [selectedRepeat, setSelectedRepeat] = useState(localRepeat);
 
   useEffect(() => {
@@ -102,37 +135,47 @@ export function DailyGoalCard({
   }, [repeatDays]);
 
   useEffect(() => {
-    setLocalValidUntil(validUntil);
+    if (validUntil) setLocalValidUntil(validUntil);
   }, [validUntil]);
 
-  const safeGoal = localGoal > 0 ? localGoal : 100;
-  const progress = Math.min(Math.max((currentValue / safeGoal) * 100, 0), 100);
-  const remaining = Math.max(safeGoal - currentValue, 0);
-  const remainingPct = Math.max(100 - progress, 0);
+  const safeGoal = localGoal > 0 ? localGoal : 0;
+  const progress =
+    safeGoal > 0 ? Math.min(Math.max((currentValue / safeGoal) * 100, 0), 100) : 0;
+  const remaining = safeGoal > 0 ? Math.max(safeGoal - currentValue, 0) : 0;
+  const remainingPct = safeGoal > 0 ? Math.max(100 - progress, 0) : 0;
 
   const displayValidUntil = localValidUntil || computeValidUntil(selectedRepeat);
 
   const handleOpen = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setInputGoal(String(safeGoal));
+    const displayNum = safeGoal > 0 ? convertFromBRL(safeGoal) : 0;
+    setInputGoal(displayNum > 0 ? displayNum.toFixed(2) : "0.00");
     setSelectedRepeat(localRepeat);
     setOpen(true);
   };
 
   const handleSave = (e?: React.FormEvent) => {
     e?.preventDefault();
-    const parsed = parseGoalInput(inputGoal);
-    if (parsed === null) {
+    const parsedDisplay = parseGoalInput(inputGoal);
+    if (parsedDisplay === null || parsedDisplay <= 0) {
       toast.error("Informe um valor válido maior que zero.");
       return;
     }
 
+    const goalInBRL = convertToBRL(parsedDisplay);
     const nextValidUntil = computeValidUntil(selectedRepeat);
-    setLocalGoal(parsed);
+
+    setLocalGoal(goalInBRL);
     setLocalRepeat(selectedRepeat);
     setLocalValidUntil(nextValidUntil);
 
-    onUpdateGoal?.(parsed, selectedRepeat, nextValidUntil);
+    saveStoredGoal(goalKey, {
+      goalValue: goalInBRL,
+      repeatDays: selectedRepeat,
+      validUntil: nextValidUntil,
+    });
+
+    onUpdateGoal?.(goalInBRL, selectedRepeat, nextValidUntil);
     toast.success("Meta diária atualizada!");
     setOpen(false);
   };
@@ -178,9 +221,11 @@ export function DailyGoalCard({
             />
           </div>
           <p className="text-[11px] font-medium text-emerald-300 tabular-nums">
-            {remaining > 0
-              ? `Faltam ${fmtFull(remaining)} para a meta - ${remainingPct.toFixed(2).replace(".", ",")}%`
-              : "Meta atingida!"}
+            {safeGoal === 0
+              ? `Faltam ${fmtFull(0)} para a meta - 0,00%`
+              : remaining > 0
+                ? `Faltam ${fmtFull(remaining)} para a meta - ${remainingPct.toFixed(2).replace(".", ",")}%`
+                : "Meta atingida!"}
           </p>
         </div>
       </div>
