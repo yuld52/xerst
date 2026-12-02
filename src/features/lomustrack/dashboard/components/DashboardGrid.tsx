@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
   ResponsiveGridLayout,
   useContainerWidth,
-  verticalCompactor,
+  noCompactor,
   type Layout,
   type LayoutItem,
   type ResponsiveLayouts,
@@ -125,7 +125,7 @@ export function DashboardGrid({
           rowHeight={48}
           margin={[12, 12]}
           containerPadding={[0, 0]}
-          compactor={verticalCompactor}
+          compactor={noCompactor}
           dragConfig={{
             enabled: isEditing,
             handle: ".drag-handle",

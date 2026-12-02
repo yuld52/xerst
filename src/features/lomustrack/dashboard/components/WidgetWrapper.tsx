@@ -175,20 +175,36 @@ export function WidgetWrapper({
       case WidgetType.GOAL_REVENUE:
         return {
           title: "Meta Diária / Faturamento Líquido",
+          metricLabel: "Faturamento Líquido",
           tooltip: "Progresso da meta diária de faturamento líquido",
           currentValue: revenue,
           goalValue: Number(widget.config?.goalValue) || 1000,
-          onUpdateGoal: (newGoal: number) =>
-            onUpdateConfig?.(widget.id, { ...widget.config, goalValue: newGoal }),
+          repeatDays: (widget.config?.repeatDays as string) || "15",
+          validUntil: widget.config?.validUntil as string | undefined,
+          onUpdateGoal: (newGoal: number, repeatDays: string, validUntil: string) =>
+            onUpdateConfig?.(widget.id, {
+              ...widget.config,
+              goalValue: newGoal,
+              repeatDays,
+              validUntil,
+            }),
         };
       case WidgetType.GOAL_PROFIT:
         return {
           title: "Meta Diária / Lucro",
+          metricLabel: "Lucro",
           tooltip: "Progresso da meta diária de lucro líquido",
           currentValue: profit,
-          goalValue: Number(widget.config?.goalValue) || 500,
-          onUpdateGoal: (newGoal: number) =>
-            onUpdateConfig?.(widget.id, { ...widget.config, goalValue: newGoal }),
+          goalValue: Number(widget.config?.goalValue) || 100,
+          repeatDays: (widget.config?.repeatDays as string) || "15",
+          validUntil: widget.config?.validUntil as string | undefined,
+          onUpdateGoal: (newGoal: number, repeatDays: string, validUntil: string) =>
+            onUpdateConfig?.(widget.id, {
+              ...widget.config,
+              goalValue: newGoal,
+              repeatDays,
+              validUntil,
+            }),
         };
       case WidgetType.KPI:
         return {
