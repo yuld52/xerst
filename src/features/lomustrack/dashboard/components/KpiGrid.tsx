@@ -43,6 +43,8 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
     .filter(Boolean)
     .join(" ");
 
+  type KpiVariant = "default" | "primary" | "success" | "destructive";
+
   const kpiCards = [
     {
       title: revenueLabel,
@@ -50,7 +52,7 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       rawValue: revenue,
       tooltip: "Faturamento Líquido total",
       icon: RiMoneyDollarBoxLine,
-      variant: (hasData && revenue > 0 ? "primary" : "default") as const,
+      variant: (hasData && revenue > 0 ? "primary" : "default") as KpiVariant,
     },
     {
       title: "Gastos com anúncios",
@@ -59,14 +61,14 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       tooltip: "Total investido em anúncios",
       icon: RiBarChartLine,
       subtitle: kpis.cpa > 0 ? `CPA: ${fmtFull(kpis.cpa)}` : undefined,
-      variant: "default" as const,
+      variant: "default" as KpiVariant,
     },
     {
       title: "ROAS",
       value: kpis.total_spend > 0 ? `${roas.toFixed(2)}x` : "N/A",
       tooltip: "Retorno sobre gastos com anúncios (Receita / Gasto)",
       icon: RiFocus3Line,
-      variant: (hasData && roas < 1 ? "destructive" : hasData && roas > 0 ? "primary" : "default") as const,
+      variant: (hasData && roas < 1 ? "destructive" : hasData && roas > 0 ? "primary" : "default") as KpiVariant,
     },
     {
       title: profitLabel,
@@ -74,7 +76,7 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       rawValue: profit,
       tooltip: "Lucro líquido final",
       icon: RiLineChartLine,
-      variant: (hasData ? (profit >= 0 ? "success" : "destructive") : "default") as const,
+      variant: (hasData ? (profit >= 0 ? "success" : "destructive") : "default") as KpiVariant,
     },
     {
       title: "Vendas",
@@ -82,14 +84,14 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       tooltip: "Total de pedidos aprovados",
       icon: RiShoppingBagLine,
       subtitle: `Ticket Médio: ${fmtFull(kpis.average_ticket)}`,
-      variant: (hasData && kpis.total_sales > 0 ? "success" : "default") as const,
+      variant: (hasData && kpis.total_sales > 0 ? "success" : "default") as KpiVariant,
     },
     {
       title: "Margem de Lucro",
       value: `${profitMargin.toFixed(1)}%`,
       tooltip: "Margem percentual de lucro",
       icon: RiPercentLine,
-      variant: (hasData && profitMargin < 0 ? "destructive" : "default") as const,
+      variant: (hasData && profitMargin < 0 ? "destructive" : "default") as KpiVariant,
     },
     {
       title: "Taxa de Conversão",
@@ -97,7 +99,7 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       tooltip: "Taxa de conversão de cliques para vendas",
       icon: RiCursorLine,
       subtitle: `${kpis.total_clicks.toLocaleString("pt-BR")} cliques`,
-      variant: "default" as const,
+      variant: "default" as KpiVariant,
     },
     {
       title: "Chargebacks",
@@ -106,7 +108,7 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
       tooltip: "Total e percentual de chargebacks",
       icon: RiErrorWarningLine,
       subtitle: `Taxa: ${kpis.chargeback_rate}%`,
-      variant: (hasData && kpis.chargeback_amount > 0 ? "destructive" : "default") as const,
+      variant: (hasData && kpis.chargeback_amount > 0 ? "destructive" : "default") as KpiVariant,
     },
   ];
 

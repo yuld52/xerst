@@ -91,6 +91,15 @@ export function WidgetWrapper({
           icon: RiMoneyDollarBoxLine,
           variant: hasData && revenue > 0 ? "primary" : "default",
         };
+      case WidgetType.KPI_GROSS_REVENUE:
+        return {
+          title: "Faturamento Bruto",
+          value: fmtFull(kpis.total_revenue ?? 0),
+          rawValue: kpis.total_revenue ?? 0,
+          tooltip: "Faturamento Bruto total no período",
+          icon: RiMoneyDollarBoxLine,
+          variant: hasData && (kpis.total_revenue ?? 0) > 0 ? "primary" : "default",
+        };
       case WidgetType.KPI_SPEND:
         return {
           title: "Gastos com anúncios",
@@ -222,6 +231,15 @@ export function WidgetWrapper({
         return { data: data?.payment_distribution || [] };
       case WidgetType.HOURLY_SALES_CHART:
         return { data: data?.hourly_sales || [] };
+      case WidgetType.HOURLY_PROFIT_CHART:
+      case WidgetType.HOURLY_COMPARISON_CHART:
+        return {
+          data: data?.hourly_sales || [],
+          totalSpend,
+          totalRevenue: kpis.total_revenue ?? 0,
+        };
+      case WidgetType.DAILY_SALES_CHART:
+        return { data: data?.daily_revenue || [] };
       case WidgetType.SALES_BY_COUNTRY:
         return { filters };
       case WidgetType.TOP_CAMPAIGNS:

@@ -14,6 +14,9 @@ import { PendingSalesCard } from "../components/PendingSalesCard";
 import { SalesByCountryListCard } from "../components/SalesByCountryListCard";
 import { SalesByProductCard } from "../components/SalesByProductCard";
 import { ConversionFunnelCard } from "../components/ConversionFunnelCard";
+import { HourlyProfitChart } from "../components/HourlyProfitChart";
+import { DailySalesChart } from "../components/DailySalesChart";
+import { HourlyComparisonChart } from "../components/HourlyComparisonChart";
 
 export const WIDGET_CATEGORIES: { id: WidgetCategory; label: string }[] = [
   { id: "metas", label: "Metas" },
@@ -49,6 +52,14 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMetadata> = {
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     description: "Faturamento líquido total no período",
+    component: KpiCard,
+  },
+  [WidgetType.KPI_GROSS_REVENUE]: {
+    title: "Faturamento Bruto",
+    category: "geral",
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    description: "Faturamento bruto total antes de impostos e custos",
     component: KpiCard,
   },
   [WidgetType.KPI_SPEND]: {
@@ -212,6 +223,30 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMetadata> = {
     minSize: { w: 4, h: 4 },
     description: "Funil visual de cliques, visitas, ICs e vendas",
     component: ConversionFunnelCard,
+  },
+  [WidgetType.HOURLY_PROFIT_CHART]: {
+    title: "Lucro / Horário",
+    category: "graficos",
+    defaultSize: { w: 4, h: 6 },
+    minSize: { w: 3, h: 5 },
+    description: "Lucro estimado por hora do dia",
+    component: HourlyProfitChart,
+  },
+  [WidgetType.DAILY_SALES_CHART]: {
+    title: "Vendas / Dia",
+    category: "graficos",
+    defaultSize: { w: 4, h: 6 },
+    minSize: { w: 3, h: 5 },
+    description: "Quantidade de vendas aprovadas por dia",
+    component: DailySalesChart,
+  },
+  [WidgetType.HOURLY_COMPARISON_CHART]: {
+    title: "Faturamento x Investimento x Lucro por Hora",
+    category: "graficos",
+    defaultSize: { w: 6, h: 6 },
+    minSize: { w: 4, h: 5 },
+    description: "Comparativo por hora de faturamento, investimento e lucro",
+    component: HourlyComparisonChart,
   },
 };
 

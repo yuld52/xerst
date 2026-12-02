@@ -5,6 +5,7 @@ import type React from "react";
 export enum WidgetType {
   // Individual KPIs
   KPI_REVENUE = "kpiRevenue",
+  KPI_GROSS_REVENUE = "kpiGrossRevenue",
   KPI_SPEND = "kpiSpend",
   KPI_ROAS = "kpiRoas",
   KPI_PROFIT = "kpiProfit",
@@ -24,6 +25,9 @@ export enum WidgetType {
   REVENUE_CHART = "revenueChart",
   PAYMENT_METHOD_CHART = "paymentMethodChart",
   HOURLY_SALES_CHART = "hourlySalesChart",
+  HOURLY_PROFIT_CHART = "hourlyProfitChart",
+  DAILY_SALES_CHART = "dailySalesChart",
+  HOURLY_COMPARISON_CHART = "hourlyComparisonChart",
   SALES_BY_COUNTRY = "salesByCountry",
   SALES_BY_COUNTRY_LIST = "salesByCountryList",
   SALES_BY_PRODUCT = "salesByProduct",
