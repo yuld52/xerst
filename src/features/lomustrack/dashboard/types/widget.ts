@@ -14,6 +14,7 @@ export enum WidgetType {
   KPI_CHARGEBACK = "kpiChargeback",
   KPI_TICKET = "kpiTicket",
   KPI_CPA = "kpiCpa",
+  KPI_PENDING_SALES = "kpiPendingSales",
   // Daily Goals
   GOAL_REVENUE = "goalRevenue",
   GOAL_PROFIT = "goalProfit",
@@ -24,6 +25,9 @@ export enum WidgetType {
   PAYMENT_METHOD_CHART = "paymentMethodChart",
   HOURLY_SALES_CHART = "hourlySalesChart",
   SALES_BY_COUNTRY = "salesByCountry",
+  SALES_BY_COUNTRY_LIST = "salesByCountryList",
+  SALES_BY_PRODUCT = "salesByProduct",
+  CONVERSION_FUNNEL = "conversionFunnel",
   TOP_CAMPAIGNS = "topCampaigns",
   PLATFORM_CHART = "platformChart",
 }

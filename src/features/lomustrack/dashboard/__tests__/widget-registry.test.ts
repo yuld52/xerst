@@ -89,11 +89,14 @@ describe("Widget Registry", () => {
     expect(geralWidgets).toContain(WidgetType.KPI_REVENUE);
 
     const graficosWidgets = getWidgetTypesByCategory("graficos");
-    expect(graficosWidgets).toHaveLength(6);
+    expect(graficosWidgets).toHaveLength(9);
     expect(graficosWidgets).toContain(WidgetType.REVENUE_CHART);
     expect(graficosWidgets).toContain(WidgetType.PAYMENT_METHOD_CHART);
     expect(graficosWidgets).toContain(WidgetType.HOURLY_SALES_CHART);
     expect(graficosWidgets).toContain(WidgetType.SALES_BY_COUNTRY);
+    expect(graficosWidgets).toContain(WidgetType.SALES_BY_COUNTRY_LIST);
+    expect(graficosWidgets).toContain(WidgetType.SALES_BY_PRODUCT);
+    expect(graficosWidgets).toContain(WidgetType.CONVERSION_FUNNEL);
     expect(graficosWidgets).toContain(WidgetType.TOP_CAMPAIGNS);
     expect(graficosWidgets).toContain(WidgetType.PLATFORM_CHART);
   });

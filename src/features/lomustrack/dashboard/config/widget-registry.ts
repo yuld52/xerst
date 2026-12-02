@@ -10,6 +10,10 @@ import { HourlySalesChart } from "../components/HourlySalesChart";
 import { SalesByCountryCard } from "../components/SalesByCountryCard";
 import { TopCampaigns } from "../components/TopCampaigns";
 import { PlatformChart } from "../components/PlatformChart";
+import { PendingSalesCard } from "../components/PendingSalesCard";
+import { SalesByCountryListCard } from "../components/SalesByCountryListCard";
+import { SalesByProductCard } from "../components/SalesByProductCard";
+import { ConversionFunnelCard } from "../components/ConversionFunnelCard";
 
 export const WIDGET_CATEGORIES: { id: WidgetCategory; label: string }[] = [
   { id: "metas", label: "Metas" },
@@ -119,6 +123,14 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMetadata> = {
     description: "Custo por aquisição de cliente",
     component: KpiCard,
   },
+  [WidgetType.KPI_PENDING_SALES]: {
+    title: "Vendas Pendentes",
+    category: "geral",
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    description: "Valor e quantidade de pedidos pendentes no período",
+    component: PendingSalesCard,
+  },
   [WidgetType.KPI]: {
     title: "Resumo Completo (KPIs)",
     category: "geral",
@@ -176,6 +188,30 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMetadata> = {
     minSize: { w: 3, h: 5 },
     description: "Distribuição de faturamento por plataforma",
     component: PlatformChart,
+  },
+  [WidgetType.SALES_BY_COUNTRY_LIST]: {
+    title: "Vendas / País",
+    category: "graficos",
+    defaultSize: { w: 4, h: 6 },
+    minSize: { w: 3, h: 4 },
+    description: "Lista detalhada de vendas e percentual por país",
+    component: SalesByCountryListCard,
+  },
+  [WidgetType.SALES_BY_PRODUCT]: {
+    title: "Vendas / Produto",
+    category: "graficos",
+    defaultSize: { w: 4, h: 6 },
+    minSize: { w: 3, h: 4 },
+    description: "Ranking de vendas e participação por produto",
+    component: SalesByProductCard,
+  },
+  [WidgetType.CONVERSION_FUNNEL]: {
+    title: "Funil de Conversão",
+    category: "graficos",
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 4 },
+    description: "Funil visual de cliques, visitas, ICs e vendas",
+    component: ConversionFunnelCard,
   },
 };
 

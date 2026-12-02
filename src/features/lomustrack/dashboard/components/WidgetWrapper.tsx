@@ -210,6 +210,11 @@ export function WidgetWrapper({
         return { data: data?.top_campaigns || [] };
       case WidgetType.PLATFORM_CHART:
         return { data: data?.platform_distribution || [] };
+      case WidgetType.KPI_PENDING_SALES:
+      case WidgetType.SALES_BY_COUNTRY_LIST:
+      case WidgetType.SALES_BY_PRODUCT:
+      case WidgetType.CONVERSION_FUNNEL:
+        return { filters };
       default:
         return {};
     }
