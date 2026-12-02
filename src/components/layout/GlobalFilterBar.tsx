@@ -89,7 +89,7 @@ export function GlobalFilterBar({
       <div
         className={`flex flex-wrap items-end gap-2.5 p-3 rounded-xl border transition-all duration-300 mobile-filter-scroll ${isSticky ? "sticky top-0 z-30 bg-card/95 backdrop-blur-md shadow-lg border-border/60" : "bg-card/50 border-border/30"}`}
       >
-        <div className="flex h-9 items-center gap-1.5 text-muted-foreground mr-1">
+        <div className="flex h-9 items-start gap-1.5 text-muted-foreground mr-1 pt-0.5">
           <RiFilterLine className="size-4" />
           <span className="text-xs font-semibold uppercase tracking-wider">Filtros</span>
           {activeCount > 0 && (
