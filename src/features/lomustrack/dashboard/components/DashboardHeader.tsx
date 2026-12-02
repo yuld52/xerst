@@ -95,23 +95,25 @@ export function DashboardHeader({
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Dashboard - Principal</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Dashboard - Principal</h1>
+          {onToggleEdit && (
+            <Button
+              type="button"
+              variant={isEditing ? "secondary" : "ghost"}
+              size="icon"
+              onClick={onToggleEdit}
+              title={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
+              aria-label={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            >
+              <RiEditBoxLine className="size-4.5" />
+            </Button>
+          )}
+        </div>
         <p className="text-xs sm:text-sm text-muted-foreground">Visão geral do desempenho</p>
       </div>
       <div className="flex items-center gap-2">
-        {onToggleEdit && (
-          <Button
-            type="button"
-            variant={isEditing ? "secondary" : "ghost"}
-            size="icon"
-            onClick={onToggleEdit}
-            title={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
-            aria-label={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
-            className="h-9 w-9 text-muted-foreground hover:text-foreground"
-          >
-            <RiEditBoxLine className="size-5" />
-          </Button>
-        )}
         <NotificationBell />
         <RefreshButton onRefresh={onRefresh} />
 

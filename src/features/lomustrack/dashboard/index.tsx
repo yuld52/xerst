@@ -96,32 +96,31 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5 lg:gap-6 p-3 sm:p-5 lg:p-6">
-      <DashboardHeader
-        onRefresh={reload}
-        currentRevenue={data?.kpis?.total_revenue ?? 0}
-        isEditing={isEditing}
-        onToggleEdit={handleToggleEdit}
-      />
-
-      {isEditing && (
+      {isEditing ? (
         <DashboardEditBanner
           onReset={handleResetEdit}
           onCancel={handleCancelEdit}
           onSave={handleSaveEdit}
         />
+      ) : (
+        <DashboardHeader
+          onRefresh={reload}
+          currentRevenue={data?.kpis?.total_revenue ?? 0}
+          isEditing={isEditing}
+          onToggleEdit={handleToggleEdit}
+        />
       )}
 
-      <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-start">
-        {isEditing && (
-          <AvailableMetricsSidebar
-            activeWidgets={widgets}
-            onDragStartWidget={(type) => setDraggingWidgetType(type)}
-            onDragEndWidget={() => setDraggingWidgetType(null)}
-            onAddWidget={(type) => handleAddWidgetFromSidebar(type)}
-          />
-        )}
+      {isEditing && (
+        <AvailableMetricsSidebar
+          activeWidgets={widgets}
+          onDragStartWidget={(type) => setDraggingWidgetType(type)}
+          onDragEndWidget={() => setDraggingWidgetType(null)}
+          onAddWidget={(type) => handleAddWidgetFromSidebar(type)}
+        />
+      )}
 
-        <div className="flex-1 min-w-0 w-full flex flex-col gap-4 sm:gap-5">
+      <div className="flex flex-col gap-4 sm:gap-5">
           <GlobalFilterBar
             filters={filters}
             onFiltersChange={setFilters}
@@ -160,7 +159,6 @@ export default function DashboardPage() {
               opCostsTotal={settings?.operational_costs.reduce((s, c) => s + c.amount, 0) ?? 0}
             />
           )}
-        </div>
       </div>
     </div>
   );

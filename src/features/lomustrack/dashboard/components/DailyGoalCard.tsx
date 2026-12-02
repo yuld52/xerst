@@ -33,6 +33,8 @@ export function DailyGoalCard({
 
   const safeGoal = goalValue > 0 ? goalValue : 1000;
   const progress = Math.min(Math.max((currentValue / safeGoal) * 100, 0), 100);
+  const remaining = Math.max(safeGoal - currentValue, 0);
+  const remainingPct = Math.max(100 - progress, 0);
 
   const handleSave = () => {
     const parsed = Number(inputGoal);
@@ -70,11 +72,11 @@ export function DailyGoalCard({
 
         <div className="space-y-2 my-auto pt-2">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-lg sm:text-xl font-bold tabular-nums">
-              {fmtFull(currentValue)}
+            <span className="text-xl sm:text-2xl font-bold tabular-nums">
+              {progress.toFixed(2).replace(".", ",")}%
             </span>
-            <span className="text-xs text-white/80 tabular-nums">
-              / {fmtFull(safeGoal)} ({progress.toFixed(0)}%)
+            <span className="text-xs font-medium text-white/90 tabular-nums">
+              {fmtFull(currentValue)} / {fmtFull(safeGoal)}
             </span>
           </div>
           <div className="h-2 w-full rounded-full bg-white/25 overflow-hidden">
@@ -83,6 +85,11 @@ export function DailyGoalCard({
               style={{ width: `${progress}%` }}
             />
           </div>
+          <p className="text-[11px] font-medium text-emerald-300 tabular-nums">
+            {remaining > 0
+              ? `Faltam ${fmtFull(remaining)} para a meta - ${remainingPct.toFixed(2).replace(".", ",")}%`
+              : "Meta atingida!"}
+          </p>
         </div>
       </div>
 
