@@ -86,6 +86,7 @@
   transition: opacity 150ms ease;
 }
 
+.dashboard-editing .react-grid-item > .react-resizable-handle,
 .react-grid-item:hover > .react-resizable-handle,
 .react-grid-item.react-draggable-dragging > .react-resizable-handle {
   opacity: 1;

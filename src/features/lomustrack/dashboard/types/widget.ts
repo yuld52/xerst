@@ -1,12 +1,31 @@
 // ── Widget Type System ────────────────────────────────────
 
+import type React from "react";
+
 export enum WidgetType {
+  // Individual KPIs
+  KPI_REVENUE = "kpiRevenue",
+  KPI_SPEND = "kpiSpend",
+  KPI_ROAS = "kpiRoas",
+  KPI_PROFIT = "kpiProfit",
+  KPI_SALES = "kpiSales",
+  KPI_MARGIN = "kpiMargin",
+  KPI_CONVERSION = "kpiConversion",
+  KPI_CHARGEBACK = "kpiChargeback",
+  KPI_TICKET = "kpiTicket",
+  KPI_CPA = "kpiCpa",
+  // Daily Goals
+  GOAL_REVENUE = "goalRevenue",
+  GOAL_PROFIT = "goalProfit",
+  // Legacy combined KPI grid
   KPI = "kpi",
+  // Charts & Rankings
   REVENUE_CHART = "revenueChart",
   PAYMENT_METHOD_CHART = "paymentMethodChart",
   HOURLY_SALES_CHART = "hourlySalesChart",
   SALES_BY_COUNTRY = "salesByCountry",
   TOP_CAMPAIGNS = "topCampaigns",
+  PLATFORM_CHART = "platformChart",
 }
 
 export interface WidgetPosition {
@@ -28,12 +47,16 @@ export interface WidgetConfig {
   config?: Record<string, unknown>;
 }
 
+export type WidgetCategory = "metas" | "geral" | "graficos";
+
 export interface WidgetMetadata {
   title: string;
-  category: string;
+  category: WidgetCategory;
   icon?: string;
   defaultSize: WidgetSize;
+  minSize?: WidgetSize;
   description?: string;
+  configurable?: boolean;
   component?: React.ComponentType<any>;
 }
 
@@ -42,7 +65,6 @@ export interface WidgetProps {
   isEditMode?: boolean;
   onRemove?: (id: string) => void;
   onConfigure?: (id: string) => void;
-  // Data props passed from parent dashboard
   data?: any;
   settings?: any;
   filters?: any;

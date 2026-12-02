@@ -8,6 +8,7 @@ import {
   RiLockLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
+  RiEditBoxLine,
 } from "@remixicon/react";
 import {
   Dialog,
@@ -22,9 +23,16 @@ import { formatMZN } from "@/utils/format";
 interface DashboardHeaderProps {
   onRefresh: () => Promise<void>;
   currentRevenue?: number; // Faturamento atual em reais
+  isEditing?: boolean;
+  onToggleEdit?: () => void;
 }
 
-export function DashboardHeader({ onRefresh, currentRevenue = 0 }: DashboardHeaderProps) {
+export function DashboardHeader({
+  onRefresh,
+  currentRevenue = 0,
+  isEditing = false,
+  onToggleEdit,
+}: DashboardHeaderProps) {
   const [showPrizesDialog, setShowPrizesDialog] = useState(false);
   const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
 
@@ -91,6 +99,19 @@ export function DashboardHeader({ onRefresh, currentRevenue = 0 }: DashboardHead
         <p className="text-xs sm:text-sm text-muted-foreground">Visão geral do desempenho</p>
       </div>
       <div className="flex items-center gap-2">
+        {onToggleEdit && (
+          <Button
+            type="button"
+            variant={isEditing ? "secondary" : "ghost"}
+            size="icon"
+            onClick={onToggleEdit}
+            title={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
+            aria-label={isEditing ? "Sair do modo de edição" : "Personalizar dashboard"}
+            className="h-9 w-9 text-muted-foreground hover:text-foreground"
+          >
+            <RiEditBoxLine className="size-5" />
+          </Button>
+        )}
         <NotificationBell />
         <RefreshButton onRefresh={onRefresh} />
 
