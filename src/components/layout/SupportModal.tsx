@@ -95,7 +95,7 @@ export function SupportModal({ open, onOpenChange, userEmail, userName }: Suppor
           </button>
 
           <a
-            href={`mailto:yuldchissico@gmail.com?subject=Suporte LomusTrack - ${encodeURIComponent(userName || "Usuário")}`}
+            href={`mailto:suporte@lomustrack.online?subject=Suporte LomusTrack - ${encodeURIComponent(userName || "Usuário")}`}
             className="flex flex-col items-start p-3 rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-all text-left group"
           >
             <div className="flex items-center justify-between w-full mb-1">
@@ -108,7 +108,7 @@ export function SupportModal({ open, onOpenChange, userEmail, userName }: Suppor
               E-mail
             </span>
             <span className="text-[11px] text-muted-foreground truncate w-full">
-              yuldchissico@gmail.com
+              suporte@lomustrack.online
             </span>
           </a>
         </div>
