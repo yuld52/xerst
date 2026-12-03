@@ -1,6 +1,6 @@
 // ── Dashboard Grid Component ──────────────────────────────
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ResponsiveGridLayout,
   useContainerWidth,
@@ -12,6 +12,7 @@ import {
 import type { WidgetConfig, WidgetType } from "../types/widget";
 import { getWidgetMetadata } from "../config/widget-registry";
 import { WidgetWrapper } from "./WidgetWrapper";
+import { useIsMobile } from "@/hooks/use-mobile";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import "../styles/grid-overrides.css";
@@ -53,6 +54,46 @@ export function DashboardGrid({
   onRemoveWidget,
 }: DashboardGridProps) {
   const { width, containerRef, mounted } = useContainerWidth();
+  const isMobile = useIsMobile();
+  const [isDraggingCard, setIsDraggingCard] = useState(false);
+  const pointerYRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isDraggingCard) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      pointerYRef.current = e.clientY;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    let rafId = 0;
+    const EDGE_THRESHOLD = 72;
+    const SCROLL_STEP = 14;
+
+    const step = () => {
+      const y = pointerYRef.current;
+      if (y !== null) {
+        if (y < EDGE_THRESHOLD && window.scrollY > 0) {
+          window.scrollBy(0, -SCROLL_STEP);
+        } else if (
+          y > window.innerHeight - EDGE_THRESHOLD &&
+          window.scrollY + window.innerHeight < document.documentElement.scrollHeight
+        ) {
+          window.scrollBy(0, SCROLL_STEP);
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", handlePointerMove);
+      pointerYRef.current = null;
+    };
+  }, [isDraggingCard]);
 
   const layouts: ResponsiveLayouts<"lg" | "md" | "sm" | "xs"> = useMemo(() => {
     const lgLayout: LayoutItem[] = widgets.map((widget) => {
@@ -127,12 +168,19 @@ export function DashboardGrid({
           containerPadding={[0, 0]}
           compactor={noCompactor}
           dragConfig={{
-            enabled: isEditing,
+            enabled: isEditing && !isMobile,
             handle: ".drag-handle",
           }}
           resizeConfig={{
-            enabled: isEditing,
+            enabled: isEditing && !isMobile,
             handles: ["se"],
+          }}
+          onDragStart={(_layout, _oldItem, _newItem, _placeholder, e) => {
+            pointerYRef.current = (e as MouseEvent)?.clientY ?? null;
+            setIsDraggingCard(true);
+          }}
+          onDragStop={() => {
+            setIsDraggingCard(false);
           }}
           dropConfig={{
             enabled: isEditing,
@@ -163,7 +211,7 @@ export function DashboardGrid({
                   : ""
               }
             >
-              <div className={isEditing ? "drag-handle h-full w-full cursor-move" : "h-full w-full"}>
+              <div className={isEditing && !isMobile ? "drag-handle h-full w-full cursor-move" : "h-full w-full"}>
                 <WidgetWrapper
                   widget={widget}
                   isEditMode={isEditing}

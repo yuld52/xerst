@@ -351,7 +351,7 @@ function DashboardContent() {
   const { state } = useAnimatedSidebar();
 
   return (
-    <AnimatedSidebarInset className="min-h-0 bg-background overflow-y-auto overflow-x-hidden">
+    <AnimatedSidebarInset className="min-h-screen bg-background overflow-x-clip">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-border border-b bg-background/80 backdrop-blur-sm px-4 md:hidden">
         <AnimatedSidebarTrigger className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
           <PanelLeft aria-hidden="true" className="size-4" />
@@ -383,7 +383,7 @@ export function AnimatedDashboardLayout() {
   }, []);
 
   return (
-    <AnimatedSidebarProvider className="h-screen bg-background">
+    <AnimatedSidebarProvider className="min-h-screen bg-background">
       <AppSidebarContent />
       <DashboardContent />
     </AnimatedSidebarProvider>
