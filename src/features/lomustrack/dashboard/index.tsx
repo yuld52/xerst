@@ -120,7 +120,7 @@ export default function DashboardPage() {
         />
       )}
 
-      <div className="flex flex-col gap-4 sm:gap-5">
+      <div className={`flex flex-col gap-4 sm:gap-5 ${isEditing ? 'lg:pl-[256px]' : ''}`}>
           <GlobalFilterBar
             filters={filters}
             onFiltersChange={setFilters}
