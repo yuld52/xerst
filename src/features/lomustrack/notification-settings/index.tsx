@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
   type NotificationTemplate,
   type Visibility,
@@ -131,9 +132,9 @@ export default function NotificationSettingsPage() {
         if (mounted) {
           // Mantém os valores locais se reportHours vier vazio do backend
           const localPrefs = readNotificationPreferences();
-          const mergedReportHours = 
+          const mergedReportHours =
             saved.reportHours && Object.keys(saved.reportHours).length > 0
-              ? saved.reportHours
+              ? { ...DEFAULT_NOTIFICATION_PREFERENCES.reportHours, ...saved.reportHours }
               : localPrefs.reportHours;
           
           setPreferences({

@@ -127,7 +127,7 @@ export function PaymentMethodChart({ data = [] }: PaymentMethodChartProps) {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground pt-0">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground -mt-3 pb-2">
           {values.map((item) => (
             <div key={item.name} className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
