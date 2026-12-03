@@ -8,9 +8,19 @@ def test_campaign_rules_are_normalized_to_one_daily_run():
     assert normalize_rule_frequency("daily") == "daily"
 
 
-def test_legacy_report_times_collapse_to_one_daily_hobby_schedule():
-    assert normalize_report_hours({"08:00": False, "12:00": True, "18:00": True}) == {"08:00": True}
-    assert normalize_report_hours({"08:00": False, "12:00": False}) == {"08:00": False}
+def test_report_hours_preserve_all_supported_schedules():
+    assert normalize_report_hours({"08:00": False, "12:00": True, "18:00": True}) == {
+        "08:00": False,
+        "12:00": True,
+        "18:00": True,
+        "23:00": False,
+    }
+    assert normalize_report_hours({"08:00": False, "12:00": False}) == {
+        "08:00": False,
+        "12:00": False,
+        "18:00": False,
+        "23:00": False,
+    }
 
 
 def test_rule_run_guard_is_daily_and_uses_maputo_calendar_date():

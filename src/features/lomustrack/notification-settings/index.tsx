@@ -132,9 +132,16 @@ export default function NotificationSettingsPage() {
         if (mounted) {
           // Mantém os valores locais se reportHours vier vazio do backend
           const localPrefs = readNotificationPreferences();
+          const savedHours = saved.reportHours ?? {};
+          const savedKeys = Object.keys(savedHours);
+          const isCollapsedBackendHours =
+            savedKeys.length === 1 && savedKeys[0] === "08:00";
+
           const mergedReportHours =
-            saved.reportHours && Object.keys(saved.reportHours).length > 0
-              ? { ...DEFAULT_NOTIFICATION_PREFERENCES.reportHours, ...saved.reportHours }
+            savedKeys.length > 0
+              ? isCollapsedBackendHours && savedHours["08:00"]
+                ? { ...DEFAULT_NOTIFICATION_PREFERENCES.reportHours, ...localPrefs.reportHours }
+                : { ...DEFAULT_NOTIFICATION_PREFERENCES.reportHours, ...savedHours }
               : localPrefs.reportHours;
           
           setPreferences({

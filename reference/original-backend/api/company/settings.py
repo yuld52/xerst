@@ -60,7 +60,9 @@ class NotificationPreferencesSchema(BaseModel):
     saleValue: str = "show"
     productName: str = "hide"
     campaignValue: str = "hide"
-    reportHours: dict[str, bool] = Field(default_factory=lambda: {"08:00": False})
+    reportHours: dict[str, bool] = Field(
+        default_factory=lambda: {"08:00": False, "12:00": False, "18:00": False, "23:00": False}
+    )
     template: str = "profit"
     timezone: str = "Africa/Maputo"
 
@@ -190,7 +192,7 @@ def get_notification_preferences(db: Session = Depends(get_db), company_id: int 
     return settings.notification_preferences or {
         "pendingSales": "hide", "approvedSales": "show", "saleValue": "show",
         "productName": "hide", "campaignValue": "hide",
-        "reportHours": {"08:00": False},
+        "reportHours": {"08:00": False, "12:00": False, "18:00": False, "23:00": False},
         "template": "profit",
         "timezone": "Africa/Maputo",
     }
