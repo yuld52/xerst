@@ -128,12 +128,20 @@ export default function NotificationSettingsPage() {
     }
     fetchNotificationPreferences()
       .then((saved) => {
-        if (mounted)
+        if (mounted) {
+          // Mantém os valores locais se reportHours vier vazio do backend
+          const localPrefs = readNotificationPreferences();
+          const mergedReportHours = 
+            saved.reportHours && Object.keys(saved.reportHours).length > 0
+              ? saved.reportHours
+              : localPrefs.reportHours;
+          
           setPreferences({
             ...saved,
-            reportHours: saved.reportHours || {},
+            reportHours: mergedReportHours || {},
             timezone: "Africa/Maputo",
           });
+        }
       })
       .catch((error) => {
         if (mounted)
