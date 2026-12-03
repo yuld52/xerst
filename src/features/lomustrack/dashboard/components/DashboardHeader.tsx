@@ -18,7 +18,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { formatMZN } from "@/utils/format";
+import { convertFromBRL, CURRENCIES } from "@/lib/currencySettings";
 
 interface DashboardHeaderProps {
   onRefresh: () => Promise<void>;
@@ -52,7 +52,15 @@ export function DashboardHeader({
   // Garantir que a barra tenha pelo menos 1% de largura se houver algum valor
   const displayProgress = currentRevenueValue > 0 && prizeProgress < 1 ? 1 : prizeProgress;
 
-  // Formatar valores em Metical
+  // Formatar valores sempre em Metical (MT)
+  const formatMetical = (value: number, decimals: number = 0) => {
+    const formatted = value.toLocaleString("pt-BR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    return `${formatted} MT`;
+  };
+
   const formatPrize = (value: number) => {
     if (value >= 1_000_000) {
       const millions = value / 1_000_000;
@@ -270,7 +278,7 @@ export function DashboardHeader({
                   Meta
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-primary tracking-tight">
-                  {formatMZN(currentLevel.goal, 0)}
+                  {formatMetical(currentLevel.goal, 0)}
                 </span>
               </div>
 
@@ -304,7 +312,7 @@ export function DashboardHeader({
                     <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/30 text-muted-foreground">
                       <span>Falta para atingir:</span>
                       <span className="font-bold text-foreground">
-                        {formatMZN(Math.max(0, currentLevel.goal - currentRevenueMZN), 0)}
+                        {formatMetical(Math.max(0, currentLevel.goal - currentRevenueMZN), 0)}
                       </span>
                     </div>
                   </div>
@@ -372,7 +380,7 @@ export function DashboardHeader({
                 Seu Faturamento
               </span>
               <span className="text-sm font-bold text-foreground">
-                {formatMZN(currentRevenueMZN, 0)}
+                {formatMetical(currentRevenueMZN, 0)}
               </span>
             </div>
             <div className="text-right">
