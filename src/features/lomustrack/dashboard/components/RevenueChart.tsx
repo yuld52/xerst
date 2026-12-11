@@ -152,12 +152,6 @@ export function RevenueChart({ data }: RevenueChartProps) {
     activeMetrics.some((m) => Number(d[m.key] ?? 0) < 0),
   );
 
-  const periodTotals: Record<MetricKey, number> = {
-    revenue: data.reduce((sum, d) => sum + Number(d.revenue ?? 0), 0),
-    profit: data.reduce((sum, d) => sum + Number(d.profit ?? 0), 0),
-    spend: data.reduce((sum, d) => sum + Number(d.spend ?? 0), 0),
-  };
-
   const toggleSeries = (key: MetricKey) => {
     setVisibleSeries((prev) => {
       const next = { ...prev, [key]: !prev[key] };
@@ -282,40 +276,10 @@ export function RevenueChart({ data }: RevenueChartProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="relative p-2 sm:p-4 pt-3 sm:pt-4 space-y-3">
-        <div className="grid grid-cols-3 gap-2 px-1 sm:px-0">
-          {METRICS.map((m) => {
-            const total = periodTotals[m.key];
-            const isNegativeProfit = m.key === "profit" && total < 0;
-            return (
-              <div
-                key={m.key}
-                className={`rounded-lg border border-border/50 bg-muted/20 px-2.5 py-1.5 transition-opacity ${
-                  visibleSeries[m.key] ? "opacity-100" : "opacity-45"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span
-                    className="size-2 rounded-full shrink-0"
-                    style={{ backgroundColor: m.color }}
-                  />
-                  <span className="truncate">{m.label}</span>
-                </div>
-                <p
-                  className={`mt-0.5 text-xs sm:text-sm font-semibold tabular-nums truncate ${
-                    isNegativeProfit ? "text-rose-500" : "text-foreground"
-                  }`}
-                >
-                  {convertAndFormatMZN(total, 2)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
+      <CardContent className="relative p-2 sm:p-4 pt-3 sm:pt-4">
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[230px] sm:h-[260px] lg:h-[280px] w-full"
+          className="aspect-auto h-[240px] sm:h-[270px] lg:h-[290px] w-full"
         >
           {effectiveMode === "bar" ? (
             <BarChart
