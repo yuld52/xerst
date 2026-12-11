@@ -7,7 +7,7 @@ import type { TopCampaign } from "@/types/dashboard";
 import { convertAndFormatMZN } from "@/utils/format";
 
 function fmt(v: number): string {
-  return convertAndFormatMZN(v, 0);
+  return convertAndFormatMZN(v, 2);
 }
 
 interface TopCampaignsProps {
@@ -40,7 +40,7 @@ export function TopCampaigns({ data }: TopCampaignsProps) {
           </span>
         </div>
       </CardHeader>
-      <CardContent className="p-3 sm:p-4 space-y-2 flex-1 flex flex-col justify-around">
+      <CardContent className="p-3 sm:p-4 flex-1 flex flex-col justify-start gap-1.5">
         {data.slice(0, 3).map((campaign, index) => (
           <div
             key={campaign.name}

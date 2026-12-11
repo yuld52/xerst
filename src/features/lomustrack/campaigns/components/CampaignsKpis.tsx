@@ -8,7 +8,7 @@ import {
 } from "@remixicon/react";
 import { MetricCard } from "@/components/MetricCard";
 import type { MetricRow } from "./campaignCellHelpers";
-import { fmtCompact, fmtNumber } from "@/utils/format";
+import { convertAndFormatMZN, fmtNumber } from "@/utils/format";
 import { negativeTextClass } from "@/utils/value-color";
 
 interface CampaignsKpisProps {
@@ -32,19 +32,19 @@ export function CampaignsKpis({ data }: CampaignsKpisProps) {
     },
     {
       label: "Investido",
-      value: fmtCompact(totalSpend),
+      value: convertAndFormatMZN(totalSpend, 2),
       icon: RiBarChartLine,
       color: "text-foreground",
     },
     {
       label: "Faturamento",
-      value: fmtCompact(totalRevenue),
+      value: convertAndFormatMZN(totalRevenue, 2),
       icon: RiMoneyDollarBoxLine,
       color: "text-primary",
     },
     {
       label: "Lucro",
-      value: fmtCompact(totalProfit),
+      value: convertAndFormatMZN(totalProfit, 2),
       icon: RiLineChartLine,
       color: totalProfit < 0 ? "text-destructive" : "text-[var(--color-success)]",
       valueColor: negativeTextClass(totalProfit),

@@ -124,7 +124,10 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
         ) : (
           <div className="flex flex-col justify-between h-full gap-2">
             {/* Stage Labels */}
-            <div className="grid grid-cols-5 text-center text-[11px] font-semibold text-foreground">
+            <div
+              className="grid text-center text-[11px] font-semibold text-foreground"
+              style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+            >
               {steps.map((s) => (
                 <span key={s.label} className="truncate px-1">
                   {s.label}
@@ -150,7 +153,10 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
               </svg>
 
               {/* Percentages overlay */}
-              <div className="absolute inset-0 grid grid-cols-5 items-center text-center pointer-events-none">
+              <div
+                className="absolute inset-0 grid items-center text-center pointer-events-none"
+                style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+              >
                 {steps.map((s) => (
                   <span key={s.label} className="text-xs sm:text-sm font-bold text-white drop-shadow">
                     {s.pct}%
@@ -160,7 +166,10 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
             </div>
 
             {/* Bottom counts */}
-            <div className="grid grid-cols-5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+            <div
+              className="grid text-center text-xs font-medium text-muted-foreground tabular-nums"
+              style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+            >
               {steps.map((s) => (
                 <span key={s.label}>{s.value.toLocaleString("pt-BR")}</span>
               ))}

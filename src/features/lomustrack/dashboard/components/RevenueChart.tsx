@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { convertFromBRL, withSymbol } from "@/lib/currencySettings";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { RiMoneyDollarBoxLine, RiBarChartLine, RiLineChartLine, RiInformationLine } from "@remixicon/react";
@@ -54,6 +63,13 @@ const metricMeta = Object.fromEntries(METRICS.map((m) => [m.key, m])) as Record<
   (typeof METRICS)[number]
 >;
 
+function parseChartDate(value: string): Date {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T12:00:00`);
+  }
+  return new Date(value);
+}
+
 function formatYAxisValue(value: number): string {
   const converted = convertFromBRL(value);
   if (Math.abs(converted) >= 1000) {
@@ -68,7 +84,7 @@ function formatYAxisValue(value: number): string {
 
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
-  const dateStr = new Date(label).toLocaleDateString("pt-BR", {
+  const dateStr = parseChartDate(String(label)).toLocaleDateString("pt-BR", {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -132,6 +148,15 @@ export function RevenueChart({ data }: RevenueChartProps) {
   const hasNonZeroData = data.some((d) =>
     activeMetrics.some((m) => Number(d[m.key] ?? 0) !== 0),
   );
+  const hasNegativeData = data.some((d) =>
+    activeMetrics.some((m) => Number(d[m.key] ?? 0) < 0),
+  );
+
+  const periodTotals: Record<MetricKey, number> = {
+    revenue: data.reduce((sum, d) => sum + Number(d.revenue ?? 0), 0),
+    profit: data.reduce((sum, d) => sum + Number(d.profit ?? 0), 0),
+    spend: data.reduce((sum, d) => sum + Number(d.spend ?? 0), 0),
+  };
 
   const toggleSeries = (key: MetricKey) => {
     setVisibleSeries((prev) => {
@@ -142,50 +167,43 @@ export function RevenueChart({ data }: RevenueChartProps) {
     });
   };
 
-  const sharedDefs = (
+  const renderGradientDefs = () => (
     <defs>
       {METRICS.map((m) => (
         <linearGradient key={m.gradientId} id={m.gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="5%" stopColor={m.color} stopOpacity={m.topOpacity} />
-          <stop offset="95%" stopColor={m.color} stopOpacity={0.02} />
+          <stop offset="95%" stopColor={m.color} stopOpacity={0.04} />
         </linearGradient>
       ))}
     </defs>
   );
 
-  const sharedAxes = (
-    <>
-      <CartesianGrid
-        vertical={false}
-        strokeDasharray="3 3"
-        stroke="currentColor"
-        strokeOpacity={0.08}
-      />
-      <XAxis
-        dataKey="date"
-        tickLine={false}
-        axisLine={false}
-        tickMargin={8}
-        minTickGap={32}
-        fontSize={11}
-        tick={{ fill: "currentColor", opacity: 0.55 }}
-        tickFormatter={(value) =>
-          new Date(value).toLocaleDateString("pt-BR", { month: "short", day: "numeric" })
-        }
-      />
-      <YAxis
-        tickLine={false}
-        axisLine={false}
-        tickMargin={8}
-        width={56}
-        fontSize={11}
-        tick={{ fill: "currentColor", opacity: 0.55 }}
-        domain={hasNonZeroData ? ["auto", "auto"] : [0, 100]}
-        ticks={hasNonZeroData ? undefined : [0]}
-        tickFormatter={formatYAxisValue}
-      />
-    </>
-  );
+  const xAxisProps = {
+    dataKey: "date" as const,
+    tickLine: false,
+    axisLine: { stroke: "var(--border)", strokeOpacity: 0.7 },
+    tickMargin: 10,
+    minTickGap: 28,
+    fontSize: 11,
+    tick: { fill: "var(--muted-foreground)" },
+    tickFormatter: (value: string) =>
+      parseChartDate(String(value)).toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "short",
+      }),
+  };
+
+  const yAxisProps = {
+    tickLine: false,
+    axisLine: false,
+    tickMargin: 8,
+    width: 68,
+    fontSize: 11,
+    tick: { fill: "var(--muted-foreground)" },
+    domain: hasNonZeroData ? (["auto", "auto"] as const) : ([0, 100] as const),
+    ticks: hasNonZeroData ? undefined : [0],
+    tickFormatter: formatYAxisValue,
+  };
 
   return (
     <Card className="rounded-lg bg-white dark:bg-card border border-slate-200/80 dark:border-white/[0.08] shadow-sm py-0 gap-0">
@@ -263,19 +281,59 @@ export function RevenueChart({ data }: RevenueChartProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="relative p-2 sm:p-4 pt-3 sm:pt-4">
+      <CardContent className="relative p-2 sm:p-4 pt-3 sm:pt-4 space-y-3">
+        <div className="grid grid-cols-3 gap-2 px-1 sm:px-0">
+          {METRICS.map((m) => {
+            const total = periodTotals[m.key];
+            const isNegativeProfit = m.key === "profit" && total < 0;
+            return (
+              <div
+                key={m.key}
+                className={`rounded-lg border border-border/50 bg-muted/20 px-2.5 py-1.5 transition-opacity ${
+                  visibleSeries[m.key] ? "opacity-100" : "opacity-45"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span
+                    className="size-2 rounded-full shrink-0"
+                    style={{ backgroundColor: m.color }}
+                  />
+                  <span className="truncate">{m.label}</span>
+                </div>
+                <p
+                  className={`mt-0.5 text-xs sm:text-sm font-semibold tabular-nums truncate ${
+                    isNegativeProfit ? "text-rose-500" : "text-foreground"
+                  }`}
+                >
+                  {convertAndFormatMZN(total, 0)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[240px] sm:h-[270px] lg:h-[290px] w-full"
+          className="aspect-auto h-[230px] sm:h-[260px] lg:h-[280px] w-full"
         >
           {effectiveMode === "bar" ? (
             <BarChart
               data={data}
-              margin={{ top: 10, right: 8, left: -8, bottom: 0 }}
-              barGap={6}
+              margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
+              barGap={8}
             >
-              {sharedDefs}
-              {sharedAxes}
+              {renderGradientDefs()}
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.55}
+              />
+              <XAxis {...xAxisProps} />
+              <YAxis {...yAxisProps} />
+              {hasNegativeData && (
+                <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1.5} />
+              )}
               <ChartTooltip
                 content={<CustomTooltip />}
                 cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
@@ -287,36 +345,59 @@ export function RevenueChart({ data }: RevenueChartProps) {
                   fill={`url(#${m.gradientId})`}
                   stroke={m.color}
                   strokeWidth={1.5}
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={40}
+                  radius={[5, 5, 5, 5]}
+                  maxBarSize={44}
                 />
               ))}
             </BarChart>
           ) : (
             <AreaChart
               data={data}
-              margin={{ top: 10, right: 8, left: -8, bottom: 0 }}
+              margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
             >
-              {sharedDefs}
-              {sharedAxes}
+              {renderGradientDefs()}
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.55}
+              />
+              <XAxis {...xAxisProps} />
+              <YAxis {...yAxisProps} />
+              {hasNegativeData && (
+                <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1.5} />
+              )}
+              {data.length === 1 && (
+                <ReferenceLine
+                  x={data[0].date}
+                  stroke="var(--border)"
+                  strokeDasharray="3 3"
+                />
+              )}
               <ChartTooltip
                 content={<CustomTooltip />}
-                cursor={{ stroke: "currentColor", strokeOpacity: 0.18, strokeDasharray: "4 4" }}
+                cursor={{ stroke: "currentColor", strokeOpacity: 0.2, strokeDasharray: "4 4" }}
               />
               {activeMetrics.map((m) => (
                 <Area
                   key={m.key}
                   dataKey={m.key}
                   type="monotone"
+                  baseValue={0}
                   fill={`url(#${m.gradientId})`}
                   stroke={m.color}
                   strokeWidth={2.25}
                   dot={
                     data.length <= 7
-                      ? { r: 3, strokeWidth: 1.5, fill: "var(--card)", stroke: m.color }
+                      ? {
+                          r: data.length === 1 ? 5 : 3.5,
+                          strokeWidth: 2,
+                          fill: "var(--card)",
+                          stroke: m.color,
+                        }
                       : false
                   }
-                  activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)", fill: m.color }}
+                  activeDot={{ r: 5.5, strokeWidth: 2, stroke: "var(--card)", fill: m.color }}
                 />
               ))}
             </AreaChart>

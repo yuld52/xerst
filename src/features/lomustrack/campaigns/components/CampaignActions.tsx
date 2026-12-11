@@ -26,7 +26,7 @@ export interface CampaignRow {
 }
 
 function fmt(v: number): string {
-  return convertAndFormatMZN(v, 0);
+  return convertAndFormatMZN(v, 2);
 }
 
 interface CampaignActionsProps {

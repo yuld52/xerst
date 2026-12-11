@@ -70,7 +70,7 @@ export function BudgetModal({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Orçamento atual: {convertAndFormatMZN(currentBudget, 0)}
+              Orçamento atual: {convertAndFormatMZN(currentBudget, 2)}
             </p>
           </div>
         </div>

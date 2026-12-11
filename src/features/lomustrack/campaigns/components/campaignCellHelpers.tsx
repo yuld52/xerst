@@ -41,7 +41,7 @@ function getKpiColor(value: number, config: KpiColorEntry | null): string {
 }
 
 export function fmt(v: number): string {
-  return convertAndFormatMZN(v, 0);
+  return convertAndFormatMZN(v, 2);
 }
 
 export function getCellValue(
