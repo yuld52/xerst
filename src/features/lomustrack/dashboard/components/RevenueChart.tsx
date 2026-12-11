@@ -199,6 +199,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
     tickMargin: 8,
     width: 68,
     fontSize: 11,
+    padding: { top: 16, bottom: 16 },
     tick: { fill: "var(--muted-foreground)" },
     domain: hasNonZeroData ? (["auto", "auto"] as const) : ([0, 100] as const),
     ticks: hasNonZeroData ? undefined : [0],
@@ -305,7 +306,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
                     isNegativeProfit ? "text-rose-500" : "text-foreground"
                   }`}
                 >
-                  {convertAndFormatMZN(total, 0)}
+                  {convertAndFormatMZN(total, 2)}
                 </p>
               </div>
             );
@@ -357,10 +358,10 @@ export function RevenueChart({ data }: RevenueChartProps) {
             >
               {renderGradientDefs()}
               <CartesianGrid
-                vertical={false}
-                strokeDasharray="3 3"
+                vertical={true}
+                horizontal={true}
                 stroke="var(--border)"
-                strokeOpacity={0.55}
+                strokeOpacity={0.45}
               />
               <XAxis {...xAxisProps} />
               <YAxis {...yAxisProps} />
@@ -382,22 +383,22 @@ export function RevenueChart({ data }: RevenueChartProps) {
                 <Area
                   key={m.key}
                   dataKey={m.key}
-                  type="monotone"
+                  type="linear"
                   baseValue={0}
                   fill={`url(#${m.gradientId})`}
                   stroke={m.color}
                   strokeWidth={2.25}
                   dot={
-                    data.length <= 7
+                    data.length <= 31
                       ? {
-                          r: data.length === 1 ? 5 : 3.5,
-                          strokeWidth: 2,
-                          fill: "var(--card)",
-                          stroke: m.color,
+                          r: data.length === 1 ? 5 : 4,
+                          strokeWidth: 1.5,
+                          fill: m.color,
+                          stroke: "var(--card)",
                         }
                       : false
                   }
-                  activeDot={{ r: 5.5, strokeWidth: 2, stroke: "var(--card)", fill: m.color }}
+                  activeDot={{ r: 6, strokeWidth: 2, stroke: "var(--card)", fill: m.color }}
                 />
               ))}
             </AreaChart>

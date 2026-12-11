@@ -23,6 +23,13 @@ const DEFAULT_STEPS: FunnelStep[] = [
   { label: "Vendas Apr.", value: 0, pct: 0 },
 ];
 
+function formatFunnelPct(pct: number, value: number): string {
+  if (value <= 0 || pct <= 0) return "0%";
+  if (pct >= 1) return `${Math.round(pct)}%`;
+  if (pct >= 0.1) return `${pct.toFixed(1).replace(".", ",")}%`;
+  return `${pct.toFixed(2).replace(".", ",")}%`;
+}
+
 export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
   const [steps, setSteps] = useState<FunnelStep[]>(DEFAULT_STEPS);
   const [loading, setLoading] = useState(true);
@@ -56,7 +63,7 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
         const mapped: FunnelStep[] = entries.slice(0, 5).map(([label, value]) => ({
           label,
           value,
-          pct: Math.round((value / topVal) * 100),
+          pct: (value / topVal) * 100,
         }));
         setSteps(mapped);
       })
@@ -159,7 +166,7 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
               >
                 {steps.map((s) => (
                   <span key={s.label} className="text-xs sm:text-sm font-bold text-white drop-shadow">
-                    {s.pct}%
+                    {formatFunnelPct(s.pct, s.value)}
                   </span>
                 ))}
               </div>
