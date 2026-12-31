@@ -18,7 +18,7 @@ function money(value: number) {
 }
 
 function milestoneLabel(value: number) {
-  return value >= 1_000_000 ? `${value / 1_000_000}M` : `${value / 1_000}K`;
+  return value.toLocaleString("pt-MZ", { maximumFractionDigits: 0 });
 }
 
 export default function AdminAwardsPage() {

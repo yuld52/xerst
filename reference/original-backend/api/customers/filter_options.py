@@ -51,13 +51,19 @@ def customer_filter_options(
         .all()
     )
 
-    platform_labels = {"kiwify": "Kiwify", "payt": "PayT", "api": "API"}
+    platform_labels = {"kiwify": "Kiwify", "payt": "PayT", "hotmart": "Hotmart", "api": "API"}
 
-    accounts = db.query(WebhookEndpoint).order_by(WebhookEndpoint.name).all()
+    accounts = (
+        db.query(WebhookEndpoint)
+        .filter(WebhookEndpoint.company_id == company_id)
+        .order_by(WebhookEndpoint.name)
+        .all()
+    )
 
     upsells = (
         db.query(Upsell.id, Upsell.name, Upsell.product_id, Product.name.label("product_name"))
         .join(Product, Upsell.product_id == Product.id)
+        .filter(Product.company_id == company_id)
         .order_by(Product.name, Upsell.name)
         .all()
     )

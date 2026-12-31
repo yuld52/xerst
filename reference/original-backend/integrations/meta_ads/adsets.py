@@ -17,7 +17,7 @@ INSIGHT_FIELDS = ",".join([
     "impressions",
     "inline_link_clicks",
     "inline_link_click_ctr",
-    "cost_per_unique_inline_link_click",
+    "cost_per_inline_link_click",
     "actions",
 ])
 
@@ -55,7 +55,7 @@ async def fetch_adsets(
         initiate = safe_int(extract_action_value(actions, "omni_initiated_checkout"))
         clicks = safe_int(insight.get("inline_link_clicks", 0))
         ctr = safe_float(insight.get("inline_link_click_ctr", 0))
-        cpc = safe_float(insight.get("cost_per_unique_inline_link_click", 0))
+        cpc = safe_float(insight.get("cost_per_inline_link_click", 0))
 
         budget = safe_float(
             adset.get("daily_budget", 0)

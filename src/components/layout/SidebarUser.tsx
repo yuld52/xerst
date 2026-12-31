@@ -10,7 +10,7 @@ import {
   RiCustomerService2Line,
 } from "@remixicon/react";
 import { useNavigate } from "@/lib/import-navigation";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SupportModal } from "./SupportModal";
 import {

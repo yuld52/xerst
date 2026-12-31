@@ -1,10 +1,10 @@
 /**
  * Utilitário de formatação de moeda para Moçambique
  * Backend armazena valores em BRL, frontend exibe em MZN
- * Taxa de conversão: 1 BRL = 13 MZN
+ * Taxa de conversão de referência: 1 BRL = 11.25 MZN
  */
 
-export const BRL_TO_MZN = 13;
+export const BRL_TO_MZN = 11.25;
 
 /**
  * Formata valor em MZN (Metical Moçambicano)
@@ -14,23 +14,12 @@ export const BRL_TO_MZN = 13;
 export function formatMZN(
   value: number,
   options?: {
-    compact?: boolean; // true = "65k", false = "65.000"
-    showSymbol?: boolean; // Mostrar "MT"
-    decimals?: number; // Casas decimais (padrão: 0)
+    compact?: boolean;
+    showSymbol?: boolean;
+    decimals?: number;
   },
 ): string {
-  const { compact = false, showSymbol = true, decimals = 0 } = options ?? {};
-
-  if (compact) {
-    const symbol = showSymbol ? " MT" : "";
-    if (value >= 1_000_000) {
-      return `${(value / 1_000_000).toFixed(1)}M${symbol}`;
-    }
-    if (value >= 1_000) {
-      return `${(value / 1_000).toFixed(1)}k${symbol}`;
-    }
-    return `${value.toFixed(decimals)}${symbol}`;
-  }
+  const { showSymbol = true, decimals = 0 } = options ?? {};
 
   const formatted = value.toLocaleString("pt-MZ", {
     minimumFractionDigits: decimals,

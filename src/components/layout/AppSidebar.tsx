@@ -7,7 +7,6 @@ import {
   RiFilter2Line,
   RiWalletLine,
   RiMetaLine,
-  RiRepeatLine,
   RiBankCardLine,
 } from "@remixicon/react";
 import { useLocation, useNavigate } from "@/lib/import-navigation";
@@ -16,7 +15,6 @@ import { SidebarNavGroup } from "./SidebarNavGroup";
 import { SidebarUser } from "./SidebarUser";
 import { AiTrainingProfile } from "./AiTrainingProfile";
 import { getStoredUser } from "@/services/auth";
-import { useAdvancedFeatures } from "@/contexts/AdvancedFeaturesContext";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 type UserRole = "owner" | "admin" | "viewer";
@@ -26,7 +24,6 @@ interface NavItem {
   icon: RemixiconComponentType;
   url: string;
   roles?: UserRole[]; // if omitted, visible to all
-  featureKey?: "stripe_enabled"; // ties to advanced features
 }
 
 interface NavGroup {
@@ -40,12 +37,6 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Dashboard", icon: RiDashboardLine, url: "/dashboard" },
       { title: "Campanhas", icon: RiMegaphoneLine, url: "/campaigns" },
-      {
-        title: "Métricas Stripe",
-        icon: RiRepeatLine,
-        url: "/subscriptions",
-        featureKey: "stripe_enabled",
-      },
     ],
   },
   {
@@ -72,13 +63,6 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Plataformas", icon: RiWalletLine, url: "/platforms", roles: ["owner", "admin"] },
       { title: "Facebook Ads", icon: RiMetaLine, url: "/facebook-ads", roles: ["owner", "admin"] },
-      {
-        title: "Stripe",
-        icon: RiBankCardLine,
-        url: "/stripe",
-        roles: ["owner", "admin"],
-        featureKey: "stripe_enabled",
-      },
     ],
   },
   {
@@ -87,17 +71,12 @@ const navGroups: NavGroup[] = [
   },
 ];
 
-function filterNavGroups(
-  groups: NavGroup[],
-  role: UserRole,
-  features: Record<string, boolean>,
-): NavGroup[] {
+function filterNavGroups(groups: NavGroup[], role: UserRole): NavGroup[] {
   return groups
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => {
         if (item.roles && !item.roles.includes(role)) return false;
-        if (item.featureKey && !features[item.featureKey]) return false;
         return true;
       }),
     }))
@@ -109,9 +88,8 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const user = getStoredUser();
   const role: UserRole = user?.role ?? "owner";
-  const { features } = useAdvancedFeatures();
 
-  const visibleGroups = filterNavGroups(navGroups, role, { ...features });
+  const visibleGroups = filterNavGroups(navGroups, role);
 
   return (
     <Sidebar

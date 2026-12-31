@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { PlatformsTable } from "./components/PlatformsTable";
 import { CreateWebhookModal } from "./components/CreateWebhookModal";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
@@ -19,7 +20,7 @@ export default function PlatformsPage() {
       await addWebhook(platform, name, securityToken);
       setModalOpen(false);
     } catch {
-      alert("Erro ao criar webhook");
+      toast.error("Erro ao criar webhook");
       throw new Error("Erro ao criar webhook");
     } finally {
       setIsCreating(false);
@@ -37,7 +38,7 @@ export default function PlatformsPage() {
       await removeWebhook(deleteTarget.id);
       setDeleteTarget(null);
     } catch {
-      alert("Erro ao excluir webhook");
+      toast.error("Erro ao excluir webhook");
     } finally {
       setIsDeleting(false);
     }

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import get_company_id
 from api.campaigns_create.schemas import (
     CampaignCreateResponse,
     AccountResult,
@@ -33,7 +33,7 @@ async def publish_campaign(
     payload: str = Form(...),
     files: list[UploadFile] = File(default=[]),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
     """
     Cria campanha(s) completa(s): Campaign → Ad Sets → Ads.
@@ -46,7 +46,7 @@ async def publish_campaign(
         raise HTTPException(status_code=400, detail="Payload JSON inválido")
 
     # Resolver lista de contas (multi-account ou retrocompatibilidade)
-    fb_accounts = _resolve_accounts(db, data)
+    fb_accounts = _resolve_accounts(db, data, company_id)
     if not fb_accounts:
         raise HTTPException(status_code=404, detail="Nenhuma conta Facebook encontrada")
 
@@ -130,8 +130,8 @@ async def publish_campaign(
     )
 
 
-def _resolve_accounts(db: Session, data: dict) -> list[FacebookAccount]:
-    """Resolve contas a partir de account_ids ou account_id (retrocompat)."""
+def _resolve_accounts(db: Session, data: dict, company_id: int) -> list[FacebookAccount]:
+    """Resolve contas da empresa a partir de account_ids ou account_id (retrocompat)."""
     account_ids: list[int] = data.get("account_ids", [])
 
     # Retrocompatibilidade: se não tiver account_ids, usa account_id
@@ -143,7 +143,10 @@ def _resolve_accounts(db: Session, data: dict) -> list[FacebookAccount]:
 
     accounts = (
         db.query(FacebookAccount)
-        .filter(FacebookAccount.id.in_(account_ids))
+        .filter(
+            FacebookAccount.company_id == company_id,
+            FacebookAccount.id.in_(account_ids),
+        )
         .all()
     )
 

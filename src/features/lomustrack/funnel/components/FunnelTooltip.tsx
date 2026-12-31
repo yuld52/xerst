@@ -17,8 +17,6 @@ function formatMetricValue(key: string, val: number): string {
     if (key === "ctr") return `${val.toFixed(2)}%`;
     return convertAndFormatMZN(val, 2);
   }
-  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
-  if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
   return val.toLocaleString("pt-BR");
 }
 

@@ -72,13 +72,6 @@ function parseChartDate(value: string): Date {
 
 function formatYAxisValue(value: number): string {
   const converted = convertFromBRL(value);
-  if (Math.abs(converted) >= 1000) {
-    const k = converted / 1000;
-    const formatted = k.toLocaleString("pt-BR", {
-      maximumFractionDigits: Math.abs(k) >= 10 ? 0 : 1,
-    });
-    return withSymbol(`${formatted}k`);
-  }
   return withSymbol(converted.toLocaleString("pt-BR", { maximumFractionDigits: 0 }));
 }
 
@@ -191,11 +184,14 @@ export function RevenueChart({ data }: RevenueChartProps) {
     tickLine: false,
     axisLine: false,
     tickMargin: 8,
-    width: 68,
+    width: 96,
     fontSize: 11,
     padding: { top: 16, bottom: 16 },
     tick: { fill: "var(--muted-foreground)" },
-    domain: hasNonZeroData ? (["auto", "auto"] as const) : ([0, 100] as const),
+    domain: (hasNonZeroData ? ["auto", "auto"] : [0, 100]) as [
+      "auto" | number,
+      "auto" | number,
+    ],
     ticks: hasNonZeroData ? undefined : [0],
     tickFormatter: formatYAxisValue,
   };

@@ -8,7 +8,7 @@ from database.models.transaction import Transaction, TransactionStatus
 from database.models.customer_product import CustomerProduct
 from database.core.timezone import now_sp
 from services.push_notifications import push_service
-from services.currency import to_system_base
+from services.currency import to_system_base, BASE_MZN_PER_BRL
 from services.subscription_limits import check_sales_limit
 
 logger = logging.getLogger(__name__)
@@ -212,6 +212,7 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent, company_
     # e chegar aqui com 0, tentamos copiar da possível venda original usando email e nome do produto (já que external_id falhou).
     if event.status in [TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK] and base_amount == 0.0:
         original_tx = db.query(Transaction).filter(
+            Transaction.company_id == company_id,
             Transaction.customer_email == event.customer_email,
             Transaction.product_name == event.product_name,
             Transaction.status == TransactionStatus.APPROVED
@@ -219,7 +220,7 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent, company_
         
         if original_tx:
             base_amount = original_tx.amount
-            amount_mzn = original_tx.amount_mzn or round(original_tx.amount * 13, 2)
+            amount_mzn = original_tx.amount_mzn or round(original_tx.amount * BASE_MZN_PER_BRL, 2)
             orig_currency = original_tx.original_currency or orig_currency
             orig_amount = original_tx.original_amount or original_tx.amount
     

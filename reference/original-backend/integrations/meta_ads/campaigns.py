@@ -15,9 +15,10 @@ STRUCTURE_FIELDS = "id,name,status,daily_budget,lifetime_budget,objective,bid_st
 INSIGHT_FIELDS = ",".join([
     "spend",
     "impressions",
+    "reach",
     "inline_link_clicks",
     "inline_link_click_ctr",
-    "cost_per_unique_inline_link_click",
+    "cost_per_inline_link_click",
     "actions",
     "action_values",
 ])
@@ -66,7 +67,7 @@ async def fetch_campaigns(
             for action_type in ("purchase", "omni_purchase", "offsite_conversion.fb_pixel_purchase")
         )
         ctr = safe_float(insight.get("inline_link_click_ctr", 0))
-        cpc = safe_float(insight.get("cost_per_unique_inline_link_click", 0))
+        cpc = safe_float(insight.get("cost_per_inline_link_click", 0))
 
         budget = safe_float(
             camp.get("daily_budget", 0)
@@ -85,6 +86,7 @@ async def fetch_campaigns(
             spend=spend,
             clicks=clicks,
             impressions=safe_int(insight.get("impressions", 0)),
+            reach=safe_int(insight.get("reach", 0)),
             cpc=cpc,
             ctr=ctr,
             cpa=spend / purchases if purchases else 0.0,

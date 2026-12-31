@@ -36,7 +36,6 @@ class CompanySettings(Base):
     ai_instructions = Column(JSON, default=lambda: DEFAULT_AI_INSTRUCTIONS.copy())
     notification_preferences = Column(JSON, nullable=True, default=dict)
     display_currency = Column(String(3), nullable=False, default="MZN", server_default="MZN")
-    stripe_enabled = Column(Boolean, default=False, nullable=False, server_default="false")
     mcp_api_key = Column(String(48), nullable=True, unique=True, index=True)
     mcp_enabled = Column(Boolean, default=False, nullable=False, server_default="false")
     updated_at = Column(

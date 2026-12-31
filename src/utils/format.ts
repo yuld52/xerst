@@ -22,22 +22,8 @@ export function convertAndFormatMZN(brlValue: number, decimals: number = 2): str
 
 export function fmtCompact(value: number): string {
   const v = convert(value);
-  const abs = Math.abs(v);
-  const sign = v < 0 ? "-" : "";
-  if (abs >= 1_000_000_000)
-    return withSymbol(
-      `${sign}${(abs / 1_000_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} B`,
-    );
-  if (abs >= 1_000_000)
-    return withSymbol(
-      `${sign}${(abs / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} M`,
-    );
-  if (abs >= 100_000)
-    return withSymbol(
-      `${sign}${(abs / 1_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`,
-    );
   return withSymbol(
-    `${sign}${abs.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+    v.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
   );
 }
 
@@ -48,13 +34,5 @@ export function fmtFull(value: number): string {
 }
 
 export function fmtNumber(value: number): string {
-  const abs = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
-  if (abs >= 1_000_000_000)
-    return `${sign}${(abs / 1_000_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} B`;
-  if (abs >= 1_000_000)
-    return `${sign}${(abs / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} M`;
-  if (abs >= 100_000)
-    return `${sign}${(abs / 1_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
   return value.toLocaleString("pt-BR");
 }

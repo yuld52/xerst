@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import get_company_id
 from integrations.meta_ads.client import MetaAdsClient
 from integrations.meta_ads.search import (
     fetch_pixels,
@@ -22,10 +22,11 @@ router = APIRouter(
 )
 
 
-def _get_fb_account(db: Session, account_id: int) -> FacebookAccount:
-    """Busca conta Facebook por ID interno."""
+def _get_fb_account(db: Session, account_id: int, company_id: int) -> FacebookAccount:
+    """Busca conta Facebook da empresa por ID interno."""
     account = db.query(FacebookAccount).filter(
-        FacebookAccount.id == account_id
+        FacebookAccount.id == account_id,
+        FacebookAccount.company_id == company_id,
     ).first()
     if not account:
         raise HTTPException(status_code=404, detail="Conta Facebook não encontrada")
@@ -40,10 +41,10 @@ logger = logging.getLogger(__name__)
 async def list_pixels(
     account_id: int = Query(...),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
     """Lista pixels da conta de anúncio."""
-    account = _get_fb_account(db, account_id)
+    account = _get_fb_account(db, account_id, company_id)
     client = MetaAdsClient(account.access_token, account.account_id)
     try:
         pixels = await fetch_pixels(client)
@@ -66,10 +67,10 @@ async def list_pixels(
 async def list_pages(
     account_id: int = Query(...),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
     """Lista páginas do Facebook + contas Instagram da conta de anúncio."""
-    account = _get_fb_account(db, account_id)
+    account = _get_fb_account(db, account_id, company_id)
 
     try:
         pages = await fetch_pages(account.access_token, account.account_id)
@@ -95,9 +96,9 @@ async def search_targeting_interests(
     q: str = Query(..., min_length=1),
     account_id: int = Query(...),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
     """Busca interesses para targeting."""
-    account = _get_fb_account(db, account_id)
+    account = _get_fb_account(db, account_id, company_id)
     results = await search_interests(account.access_token, q)
     return {"interests": results}

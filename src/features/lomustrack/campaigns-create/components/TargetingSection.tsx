@@ -261,7 +261,7 @@ export function TargetingSection({
               {interestResults.map((i) => (
                 <button key={i.id} onClick={() => addInterest(i)} className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors flex justify-between">
                   <span>{i.name}</span>
-                  <span className="text-xs text-muted-foreground">{i.audience_size > 0 ? `~${(i.audience_size / 1e6).toFixed(1)}M` : ""}</span>
+                  <span className="text-xs text-muted-foreground">{i.audience_size > 0 ? i.audience_size.toLocaleString("pt-BR") : ""}</span>
                 </button>
               ))}
             </div>

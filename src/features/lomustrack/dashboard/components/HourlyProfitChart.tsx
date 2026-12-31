@@ -62,12 +62,12 @@ export function HourlyProfitChart({
               Lucro / Horário
             </CardTitle>
             <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Lucro estimado por hora do dia
+              Estimativa por hora (gasto rateado proporcionalmente)
             </CardDescription>
           </div>
           <span
             className="cursor-help text-slate-400/80 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-            title="Lucro por hora calculado a partir do faturamento horário"
+            title="Estimativa: o investimento em anúncios é distribuído proporcionalmente ao faturamento de cada hora"
           >
             <RiInformationLine className="size-4 shrink-0" />
           </span>

@@ -32,6 +32,7 @@ from api.sales.delete import router as sales_delete_router
 from api.customers.list import router as customers_router
 from api.customers.filter_options import router as customers_filter_options_router
 from api.dashboard.overview import router as dashboard_router
+from api.dashboard.sales_by_country import router as sales_by_country_router
 from api.campaigns.list import router as campaigns_data_router
 from api.campaigns.toggle import router as campaigns_toggle_router
 from api.campaigns.budget import router as campaigns_budget_router
@@ -57,11 +58,9 @@ from api.campaigns_create.export_import import router as campaign_create_export_
 from api.users.list import router as users_list_router
 from api.users.invite import router as users_invite_router
 from api.users.manage import router as users_manage_router
-from api.stripe.accounts import router as stripe_accounts_router
 from api.subscriptions.metrics import router as subscriptions_metrics_router
 from api.company.settings import router as company_settings_router
 from api.company.dashboard import router as company_dashboard_router
-from api.advanced_settings.features import router as advanced_settings_router
 from api.advanced_settings.mcp import router as mcp_settings_router
 from api.mcp.server import router as mcp_server_router
 from api.advanced_settings.reset_sales import router as reset_sales_router
@@ -144,6 +143,7 @@ ROUTERS = [
     customers_router,
     customers_filter_options_router,
     dashboard_router,
+    sales_by_country_router,
     campaigns_data_router,
     campaigns_toggle_router,
     campaigns_budget_router,
@@ -169,11 +169,9 @@ ROUTERS = [
     users_list_router,
     users_invite_router,
     users_manage_router,
-    stripe_accounts_router,
     subscriptions_metrics_router,
     company_settings_router,
     company_dashboard_router,
-    advanced_settings_router,
     reset_sales_router,
     mcp_settings_router,
     mcp_server_router,

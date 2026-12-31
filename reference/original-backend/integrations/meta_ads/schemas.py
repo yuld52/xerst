@@ -16,6 +16,7 @@ class CampaignInsights(BaseModel):
     spend: float = 0.0
     clicks: int = 0
     impressions: int = 0
+    reach: int = 0
     cpc: float = 0.0
     ctr: float = 0.0
     cpa: float = 0.0
@@ -72,6 +73,7 @@ class AccountInsightsSummary(BaseModel):
     spend: float = 0.0
     clicks: int = 0
     impressions: int = 0
+    reach: int = 0
     cpc: float = 0.0
     ctr: float = 0.0
     landing_page_views: int = 0

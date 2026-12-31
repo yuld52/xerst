@@ -60,18 +60,18 @@ export function WidgetWrapper({
 
   const taxDeduction = taxEnabled ? (kpis.total_revenue ?? 0) * (taxRate / 100) : 0;
   const opDeduction = opCostsEnabled ? opCostsTotal : 0;
-  const revenue = (kpis.total_revenue ?? 0) - taxDeduction;
+  const grossRevenue = kpis.total_revenue ?? 0;
+  const revenue = grossRevenue - taxDeduction;
   const profit = (kpis.profit ?? 0) - taxDeduction - opDeduction;
   const profitMargin = revenue > 0 ? (profit / revenue) * 100 : 0;
   const totalSpend = kpis.total_spend ?? 0;
   const totalSales = kpis.total_sales ?? 0;
-  const roas = totalSpend > 0 ? revenue / totalSpend : 0;
-  const hasData = (kpis.total_revenue ?? 0) > 0 || totalSpend > 0 || totalSales > 0;
+  const roas = totalSpend > 0 ? grossRevenue / totalSpend : 0;
+  const hasData = grossRevenue > 0 || totalSpend > 0 || totalSales > 0;
 
   const revenueLabel = [
     "Faturamento Líquido",
     taxEnabled ? "- impostos" : "",
-    opCostsEnabled ? "- custos" : "",
   ]
     .filter(Boolean)
     .join(" ");

@@ -86,15 +86,17 @@ export function ConversionFunnelCard({ filters }: ConversionFunnelCardProps) {
   const count = steps.length;
   const colW = width / count;
 
-  // Build smooth ribbon path
+  // Build smooth ribbon path (clamp visual ratio to [0, 100] so SVG stays in bounds)
   const topPoints: [number, number][] = steps.map((s, i) => {
     const x = i * colW + colW / 2;
-    const half = Math.max((s.pct / 100) * maxHalf, s.value > 0 ? 4 : 2);
+    const clampedPct = Math.min(Math.max(s.pct, 0), 100);
+    const half = Math.max((clampedPct / 100) * maxHalf, s.value > 0 ? 4 : 2);
     return [x, midY - half];
   });
   const bottomPoints: [number, number][] = steps.map((s, i) => {
     const x = i * colW + colW / 2;
-    const half = Math.max((s.pct / 100) * maxHalf, s.value > 0 ? 4 : 2);
+    const clampedPct = Math.min(Math.max(s.pct, 0), 100);
+    const half = Math.max((clampedPct / 100) * maxHalf, s.value > 0 ? 4 : 2);
     return [x, midY + half];
   });
 

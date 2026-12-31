@@ -7,9 +7,8 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
-  // Build the TanStack Start server for Vercel Functions instead of the
-  // wrapper's Cloudflare fallback preset.
-  nitro: { preset: "vercel" },
+  // Build the TanStack Start server for Node.js runtime instead of Vercel Functions.
+  nitro: { preset: "node-server" },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
@@ -17,6 +16,9 @@ export default defineConfig({
   },
   vite: {
     server: {
+      host: "0.0.0.0",
+      port: 3000,
+      allowedHosts: true,
       proxy: {
         "/api": {
           target: "http://localhost:8000",

@@ -1,3 +1,4 @@
+import hmac
 import os
 import uuid
 from datetime import datetime, timedelta
@@ -114,7 +115,7 @@ def _cron_auth(authorization: str | None) -> None:
     expected = os.getenv("CRON_SECRET")
     if not expected:
         raise HTTPException(status_code=503, detail="CRON_SECRET não configurado")
-    if authorization != f"Bearer {expected}":
+    if not hmac.compare_digest(authorization or "", f"Bearer {expected}"):
         raise HTTPException(status_code=401, detail="Não autorizado")
 
 

@@ -6,13 +6,18 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text, inspect
 from sqlalchemy.orm import Session
 
+from api.superadmin.companies import require_superadmin
 from database.core.connection import get_db, engine
+from database.models.admin import Admin
 
 router = APIRouter(prefix="/debug", tags=["debug"])
 
 
 @router.get("/database-status")
-def get_database_status(db: Session = Depends(get_db)):
+def get_database_status(
+    db: Session = Depends(get_db),
+    _: Admin = Depends(require_superadmin),
+):
     """
     Verifica o status do banco de dados:
     - Conexão

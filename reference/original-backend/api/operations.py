@@ -11,12 +11,12 @@ from database.models.admin import Admin, UserRole
 from database.models.api_credential import ApiCredential
 from database.models.audit_log import AuditLog
 from database.models.facebook_account import FacebookAccount
-from database.models.stripe_account import StripeAccount
 from database.models.transaction import Transaction, TransactionStatus
 from database.models.webhook_delivery import WebhookDelivery
 from database.models.notification_delivery import NotificationDelivery
 from database.models.notification_retry import NotificationRetry
 from services.push_notifications import enqueue_notification_retry
+from services.currency import BASE_MZN_PER_BRL
 from database.models.webhook_endpoint import WebhookEndpoint
 from database.models.webhook_endpoint import WebhookPlatform
 from database.models.company import CompanySettings
@@ -161,7 +161,6 @@ def integrations_status(db: Session = Depends(get_db), company_id: int = Depends
         WebhookDelivery.company_id == company_id,
         WebhookDelivery.platform == "hotmart",
     ).order_by(WebhookDelivery.received_at.desc()).first()
-    stripe = db.query(StripeAccount).filter(StripeAccount.company_id == company_id).first()
     api_credentials = db.query(ApiCredential).filter(
         ApiCredential.company_id == company_id, ApiCredential.is_active.is_(True)
     ).count()
@@ -169,7 +168,6 @@ def integrations_status(db: Session = Depends(get_db), company_id: int = Depends
         {"platform": "Hotmart", "connected": any(w.platform.value == "hotmart" for w in webhooks), "last_sync": hotmart_event.received_at.isoformat() if hotmart_event and hotmart_event.received_at else None, "error": hotmart_event.error_message if hotmart_event and hotmart_event.status == "error" else None},
         {"platform": "Meta Ads", "connected": any(bool(a.token_valid) and a.is_active for a in facebook), "last_sync": max((a.last_sync_at.isoformat() for a in facebook if a.last_sync_at), default=None), "error": "Token inválido" if facebook and not any(bool(a.token_valid) for a in facebook) else ("Nenhuma conta configurada" if not facebook else None)},
         {"platform": "API", "connected": api_credentials > 0, "last_sync": None, "error": None if api_credentials else "Nenhuma credencial ativa"},
-        {"platform": "Stripe", "connected": stripe is not None, "last_sync": None, "error": None if stripe else "Nenhuma conta configurada"},
     ]
 
 
@@ -230,7 +228,7 @@ async def export_data(kind: str, db: Session = Depends(get_db), company_id: int 
         now = now_sp()
         start = now - timedelta(days=29)
         ds, de = start.strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d")
-        approved = db.query(func.coalesce(func.sum(func.coalesce(Transaction.amount_mzn, Transaction.amount * 13)), 0)).filter(
+        approved = db.query(func.coalesce(func.sum(func.coalesce(Transaction.amount_mzn, Transaction.amount * BASE_MZN_PER_BRL)), 0)).filter(
             Transaction.company_id == company_id,
             Transaction.status == TransactionStatus.APPROVED,
             Transaction.created_at >= start,
@@ -247,7 +245,7 @@ async def export_data(kind: str, db: Session = Depends(get_db), company_id: int 
                 ad_spend_base += float((await service.get_account_summary(ds, de)).spend or 0)
             finally:
                 await service.close()
-        ad_spend_mzn = ad_spend_base * 13
+        ad_spend_mzn = ad_spend_base * BASE_MZN_PER_BRL
         settings = db.query(CompanySettings).filter(CompanySettings.company_id == company_id).first()
         tax_rate = float(settings.tax_rate or 0) if settings else 0
         costs = settings.operational_costs or [] if settings else []

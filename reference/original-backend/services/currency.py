@@ -2,11 +2,11 @@
 Serviço central de moedas e conversão para Metical (MZN).
 Moçambique utiliza o Metical (MZN / MT).
 
-Cotações de conversão para Metical:
-- 1 USD = 64 MZN (Cotação padrão do Metical em relação ao Dólar Americano)
-- 1 BRL = 13 MZN (Cotação padrão utilizada no sistema: 1 Real = 13 Meticais)
-- 1 EUR = 70 MZN (Cotação Euro / Metical)
-- 1 MZN = 1 MZN (Valor direto em Metical)
+Cotações de conversão de referência para Metical:
+- 1 USD = 63.76 MZN
+- 1 BRL = 11.25 MZN
+- 1 EUR = 67.95 MZN
+- 1 MZN = 1 MZN
 """
 import logging
 from typing import Tuple
@@ -14,17 +14,17 @@ from typing import Tuple
 logger = logging.getLogger(__name__)
 
 RATES_TO_MZN = {
-    "USD": 64.0,
-    "BRL": 13.0,
-    "EUR": 70.0,
+    "USD": 63.76,
+    "BRL": 11.25,
+    "EUR": 67.95,
     "MZN": 1.0,
     "MT": 1.0,
     # Taxas de referência alinhadas à moeda de exibição do frontend.
-    "ZAR": 13.0 / 3.3,
-    "AOA": 13.0 / 165.0,
+    "ZAR": 11.25 / 3.15,
+    "AOA": 11.25 / 161.4,
 }
 
-BASE_MZN_PER_BRL = 13.0  # Base interna do sistema para manter compatibilidade com frontend (valor * 13)
+BASE_MZN_PER_BRL = 11.25  # Base interna do sistema alinhada com frontend (valor * 11.25)
 
 
 def normalize_currency_code(currency: str | None) -> str:
@@ -61,7 +61,7 @@ def to_system_base(amount: float, currency: str | None) -> Tuple[float, float, s
     Processa um valor recebido em qualquer moeda (USD, BRL, MZN, EUR) e retorna:
     (amount_base, amount_mzn, original_currency, original_amount)
 
-    - amount_base: Valor normalizado para a base do sistema (base * 13 == amount_mzn)
+    - amount_base: Valor normalizado para a base do sistema (base * 11.25 == amount_mzn)
     - amount_mzn: Valor exato em Meticais (MT)
     - original_currency: Código da moeda de origem ('USD', 'BRL', etc.)
     - original_amount: Valor original recebido na moeda de origem
@@ -78,7 +78,7 @@ def to_system_base(amount: float, currency: str | None) -> Tuple[float, float, s
 def convert_spend_to_system_base(spend: float, currency: str | None) -> float:
     """
     Converte o spend da Meta Ads (que vem na moeda da conta de anúncios, ex: USD ou BRL)
-    para a base do sistema (BRL base), garantindo que ao multiplicar por 13 no frontend
+    para a base do sistema (BRL base), garantindo que ao multiplicar por 11.25 no frontend
     ou subtrair do revenue, o valor em Meticais (MT) seja matematicamente exato.
     """
     if not spend:

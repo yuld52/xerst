@@ -32,7 +32,7 @@ async def fetch_facebook_aggregated(
             else:
                 summary = await service.get_account_summary(date_start, date_end)
                 metrics = {
-                    "reach": summary.impressions,
+                    "reach": summary.reach,
                     "impressions": summary.impressions,
                     "clicks": summary.clicks,
                     "lpv": summary.landing_page_views,
@@ -84,7 +84,7 @@ async def _fetch_filtered_by_campaigns(
     }
 
     for c in filtered:
-        result["reach"] += c.impressions
+        result["reach"] += c.reach
         result["impressions"] += c.impressions
         result["clicks"] += c.clicks
         result["lpv"] += c.landing_page_views

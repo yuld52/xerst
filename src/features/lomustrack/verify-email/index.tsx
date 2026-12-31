@@ -26,7 +26,7 @@ export default function VerifyEmailPage() {
     setLoading(true);
 
     try {
-      const res = await verifySignupCode({ email, code: data.password });
+      const res = await verifySignupCode({ email, code: data.password ?? "" });
       setSuccessMessage(res.message || "Email verificado!");
 
       if (res.access_token && res.user) {

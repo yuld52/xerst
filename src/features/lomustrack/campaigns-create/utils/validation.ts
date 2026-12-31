@@ -52,7 +52,7 @@ export function validateAndSanitizeUTM(params: string): {
 
   try {
     // Remove ? e & iniciais
-    let clean = params.trim().replace(/^[?&]+/, "");
+    const clean = params.trim().replace(/^[?&]+/, "");
 
     // Tenta parsear como URLSearchParams
     const sp = new URLSearchParams(clean);

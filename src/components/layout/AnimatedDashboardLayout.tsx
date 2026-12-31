@@ -8,7 +8,6 @@ import {
   Wallet,
   Facebook,
   CreditCard,
-  ArrowRightLeft,
   PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
@@ -35,7 +34,6 @@ import {
 } from "@/components/ui/animated-sidebar";
 import { AiTrainingProfile } from "./AiTrainingProfile";
 import { getStoredUser, logout } from "@/services/auth";
-import { useAdvancedFeatures } from "@/contexts/AdvancedFeaturesContext";
 import { Outlet } from "@/lib/import-navigation";
 import { useEffect, useState } from "react";
 import { fetchDisplayCurrency } from "@/services/company";
@@ -50,7 +48,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import { Sun, Moon, Monitor, LogOut, User, Settings, Headphones } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SupportModal } from "./SupportModal";
@@ -62,7 +60,6 @@ interface NavItem {
   icon: LucideIcon;
   url: string;
   roles?: UserRole[];
-  featureKey?: "stripe_enabled";
 }
 
 interface NavGroup {
@@ -76,12 +73,6 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
       { title: "Campanhas", icon: Megaphone, url: "/campaigns" },
-      {
-        title: "Métricas Stripe",
-        icon: ArrowRightLeft,
-        url: "/subscriptions",
-        featureKey: "stripe_enabled",
-      },
     ],
   },
   {
@@ -108,13 +99,6 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Plataformas", icon: Wallet, url: "/platforms", roles: ["owner", "admin"] },
       { title: "Facebook Ads", icon: Facebook, url: "/facebook-ads", roles: ["owner", "admin"] },
-      {
-        title: "Stripe",
-        icon: CreditCard,
-        url: "/stripe",
-        roles: ["owner", "admin"],
-        featureKey: "stripe_enabled",
-      },
     ],
   },
   {
@@ -123,17 +107,12 @@ const navGroups: NavGroup[] = [
   },
 ];
 
-function filterNavGroups(
-  groups: NavGroup[],
-  role: UserRole,
-  features: Record<string, boolean>,
-): NavGroup[] {
+function filterNavGroups(groups: NavGroup[], role: UserRole): NavGroup[] {
   return groups
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => {
         if (item.roles && !item.roles.includes(role)) return false;
-        if (item.featureKey && !features[item.featureKey]) return false;
         return true;
       }),
     }))
@@ -261,9 +240,8 @@ function AppSidebarContent() {
   const navigate = useNavigate();
   const user = getStoredUser();
   const role: UserRole = user?.role ?? "owner";
-  const { features } = useAdvancedFeatures();
 
-  const visibleGroups = filterNavGroups(navGroups, role, { ...features });
+  const visibleGroups = filterNavGroups(navGroups, role);
   const allNavItems = visibleGroups.flatMap((group) => group.items);
   const currentPath = location.pathname;
 

@@ -64,6 +64,7 @@ class MetaAdsService:
         result = await fetch_campaigns(self.client, date_start, date_end)
         if self.currency != "BRL":
             for c in result:
+                c.budget = convert_spend_to_system_base(c.budget, self.currency)
                 c.spend = convert_spend_to_system_base(c.spend, self.currency)
                 c.cpc = convert_spend_to_system_base(c.cpc, self.currency)
                 c.cpa = convert_spend_to_system_base(c.cpa, self.currency)
@@ -84,6 +85,7 @@ class MetaAdsService:
         result = await fetch_adsets(self.client, date_start, date_end)
         if self.currency != "BRL":
             for a in result:
+                a.budget = convert_spend_to_system_base(a.budget, self.currency)
                 a.spend = convert_spend_to_system_base(a.spend, self.currency)
                 a.cpc = convert_spend_to_system_base(a.cpc, self.currency)
         set_cached(key, result, CACHE_TTL)
@@ -101,6 +103,7 @@ class MetaAdsService:
         result = await fetch_ads(self.client, date_start, date_end)
         if self.currency != "BRL":
             for ad in result:
+                ad.budget = convert_spend_to_system_base(ad.budget, self.currency)
                 ad.spend = convert_spend_to_system_base(ad.spend, self.currency)
                 ad.cpc = convert_spend_to_system_base(ad.cpc, self.currency)
         set_cached(key, result, CACHE_TTL)

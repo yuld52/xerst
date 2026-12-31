@@ -23,8 +23,10 @@ def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary]) -> dict:
     total_sales = len(approved)
     chargeback_amount = sum(t.amount for t in chargebacks)
     avg_ticket = total_revenue / total_sales if total_sales > 0 else 0
+    chargeback_denominator = total_sales + len(chargebacks)
     chargeback_rate = (
-        (len(chargebacks) / total_sales * 100) if total_sales > 0 else 0
+        (len(chargebacks) / chargeback_denominator * 100)
+        if chargeback_denominator > 0 else 0
     )
 
     # Dados da Meta Ads

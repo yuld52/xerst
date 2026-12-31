@@ -9,7 +9,7 @@ from collections import defaultdict
 
 from database.core.connection import get_db
 from database.models.transaction import Transaction, TransactionStatus
-from api.auth.deps import get_current_user
+from api.auth.deps import get_company_id
 from api.campaigns.helpers import parse_utm_campaign
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
@@ -20,10 +20,11 @@ def campaign_conversion_data(
     date_start: str = Query(...),
     date_end: str = Query(...),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
     """Retorna métricas de conversão por campanha."""
     transactions = db.query(Transaction).filter(
+        Transaction.company_id == company_id,
         Transaction.created_at >= date_start,
         Transaction.created_at <= f"{date_end} 23:59:59",
         Transaction.utm_campaign.isnot(None),

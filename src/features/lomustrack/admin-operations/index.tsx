@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { apiDownload, apiRequest } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -281,7 +282,7 @@ export default function AdminOperationsPage() {
                 variant="outline"
                 onClick={() =>
                   void apiDownload(`/admin/export/${kind}`, `lomus-${kind}.csv`).catch((error) =>
-                    window.alert(error.message),
+                    toast.error(error instanceof Error ? error.message : "Erro ao exportar CSV."),
                   )
                 }
               >
@@ -346,7 +347,13 @@ export default function AdminOperationsPage() {
                           method: "POST",
                         })
                           .then(load)
-                          .catch((error) => window.alert(error.message))
+                          .catch((error) =>
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : "Erro ao reenviar notificação.",
+                            ),
+                          )
                       }
                     >
                       Tentar enviar novamente

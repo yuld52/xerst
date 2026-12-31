@@ -29,12 +29,37 @@ interface PaymentMethodChartProps {
   data?: PaymentMethodDist[];
 }
 
+function normalizePaymentBucket(rawName: string): (typeof PAYMENT_METHODS)[number]["name"] {
+  const name = rawName.trim().toLowerCase();
+  if (name === "pix") return "Pix";
+  if (
+    name === "cartão" ||
+    name === "cartao" ||
+    name === "card" ||
+    name === "credit_card" ||
+    name === "debit_card" ||
+    name.includes("cart") ||
+    name.includes("credit") ||
+    name.includes("debit")
+  ) {
+    return "Cartão";
+  }
+  if (name === "boleto" || name.includes("billet")) return "Boleto";
+  return "Outros";
+}
+
 export function PaymentMethodChart({ data = [] }: PaymentMethodChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  
+
+  const buckets = new Map<string, number>(PAYMENT_METHODS.map((m) => [m.name, 0]));
+  for (const item of data) {
+    const bucket = normalizePaymentBucket(item.name || "");
+    buckets.set(bucket, (buckets.get(bucket) ?? 0) + (Number(item.value) || 0));
+  }
+
   const values = PAYMENT_METHODS.map((method) => ({
     ...method,
-    value: data.find((item) => item.name.toLowerCase() === method.name.toLowerCase())?.value ?? 0,
+    value: buckets.get(method.name) ?? 0,
   }));
   const total = values.reduce((sum, item) => sum + item.value, 0);
   const totalLabel = convertAndFormatMZN(total, 0);

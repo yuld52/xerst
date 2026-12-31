@@ -71,12 +71,12 @@ export function HourlyComparisonChart({
               Faturamento x Investimento x Lucro por Hora
             </CardTitle>
             <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Comparativo financeiro horário
+              Estimativa horária (gasto rateado proporcionalmente)
             </CardDescription>
           </div>
           <span
             className="cursor-help text-slate-400/80 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-            title="Comparação por hora entre faturamento, investimento e lucro"
+            title="Estimativa: o investimento total é distribuído proporcionalmente ao faturamento de cada hora"
           >
             <RiInformationLine className="size-4 shrink-0" />
           </span>

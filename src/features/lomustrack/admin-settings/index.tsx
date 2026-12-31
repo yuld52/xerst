@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { RiShieldStarLine } from "@remixicon/react";
-import { StripeFeatureCard } from "@/features/lomustrack/advanced-settings/components/StripeFeatureCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/services/api";
 import { toast } from "sonner";
 
@@ -30,6 +30,10 @@ type AuthSession = {
 export default function AdminSettingsPage() {
   const [sessions, setSessions] = useState<AuthSession[]>([]);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [twoFactorAction, setTwoFactorAction] = useState<"enable" | "disable" | null>(null);
+  const [twoFactorSecret, setTwoFactorSecret] = useState<string | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [twoFactorBusy, setTwoFactorBusy] = useState(false);
   const [settings, setSettings] = useState<GlobalSettings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
@@ -89,9 +93,6 @@ export default function AdminSettingsPage() {
           </p>
         </div>
       </div>
-      <div className="max-w-2xl">
-        <StripeFeatureCard />
-      </div>
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle>Configurações globais do app</CardTitle>
@@ -130,19 +131,22 @@ export default function AdminSettingsPage() {
         <CardContent className="flex flex-wrap gap-3">
           <Button
             variant="outline"
+            disabled={twoFactorBusy}
             onClick={async () => {
-              const setup = await apiRequest<{ secret: string }>("/profile/2fa/setup", {
-                method: "POST",
-              });
-              const code = window.prompt(
-                `Configure o autenticador com esta chave: ${setup.secret}\nDigite o código gerado para ativar:`,
-              );
-              if (code) {
-                await apiRequest(`/profile/2fa/enable?code=${encodeURIComponent(code)}`, {
+              setTwoFactorBusy(true);
+              try {
+                const setup = await apiRequest<{ secret: string }>("/profile/2fa/setup", {
                   method: "POST",
                 });
-                setTwoFactorEnabled(true);
-                toast.success("Autenticação em dois fatores ativada.");
+                setTwoFactorSecret(setup.secret);
+                setTwoFactorCode("");
+                setTwoFactorAction("enable");
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : "Erro ao iniciar configuração 2FA.",
+                );
+              } finally {
+                setTwoFactorBusy(false);
               }
             }}
           >
@@ -151,16 +155,11 @@ export default function AdminSettingsPage() {
           {twoFactorEnabled && (
             <Button
               variant="outline"
-              onClick={async () => {
-                const code = window.prompt(
-                  "Digite o código atual do autenticador para desativar o 2FA:",
-                );
-                if (!code) return;
-                await apiRequest(`/profile/2fa/disable?code=${encodeURIComponent(code)}`, {
-                  method: "POST",
-                });
-                setTwoFactorEnabled(false);
-                toast.success("Autenticação em dois fatores desativada.");
+              disabled={twoFactorBusy}
+              onClick={() => {
+                setTwoFactorSecret(null);
+                setTwoFactorCode("");
+                setTwoFactorAction("disable");
               }}
             >
               Desativar 2FA
@@ -169,12 +168,82 @@ export default function AdminSettingsPage() {
           <Button
             variant="outline"
             onClick={async () => {
-              await apiRequest("/profile/sessions/revoke-all", { method: "POST" });
-              toast.success("Todas as sessões foram encerradas.");
+              try {
+                await apiRequest("/profile/sessions/revoke-all", { method: "POST" });
+                setSessions([]);
+                toast.success("Todas as sessões foram encerradas.");
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : "Erro ao encerrar sessões.",
+                );
+              }
             }}
           >
             Encerrar todas as sessões
           </Button>
+          {twoFactorAction && (
+            <div className="w-full space-y-2 rounded-lg border border-border p-3">
+              {twoFactorAction === "enable" && twoFactorSecret && (
+                <p className="text-xs text-muted-foreground">
+                  Configure o autenticador com esta chave:{" "}
+                  <span className="font-mono font-semibold text-foreground select-all">
+                    {twoFactorSecret}
+                  </span>
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  value={twoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value)}
+                  placeholder="Código do autenticador"
+                  className="max-w-52"
+                />
+                <Button
+                  size="sm"
+                  disabled={twoFactorBusy || !twoFactorCode.trim()}
+                  onClick={async () => {
+                    setTwoFactorBusy(true);
+                    try {
+                      const endpoint =
+                        twoFactorAction === "enable"
+                          ? `/profile/2fa/enable?code=${encodeURIComponent(twoFactorCode.trim())}`
+                          : `/profile/2fa/disable?code=${encodeURIComponent(twoFactorCode.trim())}`;
+                      await apiRequest(endpoint, { method: "POST" });
+                      setTwoFactorEnabled(twoFactorAction === "enable");
+                      toast.success(
+                        twoFactorAction === "enable"
+                          ? "Autenticação em dois fatores ativada."
+                          : "Autenticação em dois fatores desativada.",
+                      );
+                      setTwoFactorAction(null);
+                      setTwoFactorSecret(null);
+                      setTwoFactorCode("");
+                    } catch (error) {
+                      toast.error(
+                        error instanceof Error ? error.message : "Código inválido.",
+                      );
+                    } finally {
+                      setTwoFactorBusy(false);
+                    }
+                  }}
+                >
+                  {twoFactorAction === "enable" ? "Ativar" : "Confirmar desativação"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={twoFactorBusy}
+                  onClick={() => {
+                    setTwoFactorAction(null);
+                    setTwoFactorSecret(null);
+                    setTwoFactorCode("");
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          )}
           <p className="w-full text-xs text-muted-foreground">
             Autenticação em dois fatores: {twoFactorEnabled ? "Ativada" : "Desativada"}
           </p>

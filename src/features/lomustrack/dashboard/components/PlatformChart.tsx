@@ -104,7 +104,10 @@ export function PlatformChart({ data }: PlatformChartProps) {
           {data.map((item, index) => (
             <div key={item.name} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[index] }} />
+                <div
+                  className="h-3 w-3 rounded-full"
+                  style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                />
                 <span className="text-sm font-medium">{item.name}</span>
               </div>
               <div className="flex items-center gap-3">

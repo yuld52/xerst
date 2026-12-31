@@ -357,10 +357,10 @@ const FormSection: React.FC<{
                 <button
                   type="button"
                   onClick={onResend}
-                  disabled={resending || countdown > 0}
+                  disabled={resending || (countdown ?? 0) > 0}
                   className="text-blue-600 font-medium hover:underline hover:text-blue-700 transition-colors disabled:text-zinc-400 disabled:cursor-not-allowed"
                 >
-                  {countdown > 0
+                  {(countdown ?? 0) > 0
                     ? `Reenviar código (${countdown}s)`
                     : "Não recebeu? Reenviar código"}
                 </button>

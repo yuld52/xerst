@@ -55,7 +55,7 @@ describe("Negative profit and ROAS read red", () => {
 
   it("paints a negative profit cell red and a positive one green", () => {
     const loss = render(<div>{getCellValue(metricRow({ profit: -500 }), "profit", null)}</div>);
-    expect(loss.container.textContent).toContain("500");
+    expect(loss.container.textContent).toBe("-5.625,00 MT");
     expect(loss.container.querySelector("span")?.className).toContain(RED);
 
     const gain = render(<div>{getCellValue(metricRow({ profit: 500 }), "profit", null)}</div>);

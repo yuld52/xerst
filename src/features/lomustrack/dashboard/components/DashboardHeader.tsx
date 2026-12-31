@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { convertFromBRL, CURRENCIES } from "@/lib/currencySettings";
+import { BRL_TO_MZN } from "@/lib/currency";
 
 interface DashboardHeaderProps {
   onRefresh: () => Promise<void>;
@@ -37,8 +38,7 @@ export function DashboardHeader({
   const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
 
   // Calcular progresso dos prêmios
-  // Backend armazena em BRL, convertemos para MZN (1 BRL = 13 MZN)
-  const BRL_TO_MZN = 13;
+  // Backend armazena em BRL, convertemos para MZN usando a taxa centralizada
   const prizeMilestonesMZN = [10_000, 100_000, 1_000_000, 5_000_000, 10_000_000];
 
   const currentRevenueValue = currentRevenue || 0;
@@ -62,13 +62,7 @@ export function DashboardHeader({
   };
 
   const formatPrize = (value: number) => {
-    if (value >= 1_000_000) {
-      const millions = value / 1_000_000;
-      return millions % 1 === 0 ? `${millions}M` : `${millions.toFixed(1)}M`;
-    } else if (value >= 1_000) {
-      return `${(value / 1_000).toFixed(0)}K`;
-    }
-    return value.toFixed(0);
+    return value.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
   };
 
   const prizeLevels = [

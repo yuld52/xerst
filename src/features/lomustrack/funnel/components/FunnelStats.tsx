@@ -10,8 +10,6 @@ import {
 import type { FunnelProduct } from "@/services/funnel";
 
 function formatNumber(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
   return v.toLocaleString("pt-BR");
 }
 

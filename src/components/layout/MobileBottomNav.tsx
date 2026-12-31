@@ -15,7 +15,7 @@ import {
   RiUserLine,
   RiBankCardLine,
 } from "@remixicon/react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import { getStoredUser } from "@/services/auth";
 import { SupportModal } from "./SupportModal";
 import { MoreDropdown } from "./MobileMoreDropdown";

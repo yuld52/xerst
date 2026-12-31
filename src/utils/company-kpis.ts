@@ -15,6 +15,9 @@ export interface CompanyKpiResult {
   lastMonthRevenue: number;
   totalSales: number;
   aov: number;
+  /** Ratio of total orders to unique customers (purchase frequency / orders per customer). */
+  purchaseFrequency: number;
+  /** Kept for backwards compatibility; equals purchaseFrequency. True repurchase rate requires repeat-customer count. */
   repurchaseRate: number;
 }
 
@@ -24,7 +27,7 @@ export function calcCompanyKpis(
   totalSalesCount?: number,
   uniqueCustomersCount?: number,
 ): CompanyKpiResult {
-  const activeMonths = data.filter((m) => m.revenue > 0);
+  const activeMonths = data.filter((m) => m.revenue > 0 || m.spend > 0);
   const totalRevenue = activeMonths.reduce((s, m) => s + m.revenue, 0);
   const totalSpend = activeMonths.reduce((s, m) => s + m.spend, 0);
   const totalProfit = totalRevenue - totalSpend;
@@ -41,11 +44,11 @@ export function calcCompanyKpis(
     activeMonths.length >= 1 ? activeMonths[activeMonths.length - 1].revenue : 0;
   const growthRate =
     prevMonthRevenue > 0 ? ((lastMonthRevenue - prevMonthRevenue) / prevMonthRevenue) * 100 : 0;
-  const realRoi =
-    totalSpend + totalOpCosts > 0 ? (netProfit / (totalSpend + totalOpCosts)) * 100 : 0;
+  const totalInvested = totalSpend + totalOpCosts;
+  const realRoi = totalInvested > 0 ? (netProfit / totalInvested) * 100 : 0;
 
-  const repurchaseRate =
-    totalSalesCount && uniqueCustomersCount && uniqueCustomersCount > 0
+  const purchaseFrequency =
+    totalSalesCount && totalSalesCount > 0 && uniqueCustomersCount && uniqueCustomersCount > 0
       ? totalSalesCount / uniqueCustomersCount
       : 0;
 
@@ -64,6 +67,7 @@ export function calcCompanyKpis(
     lastMonthRevenue,
     totalSales: totalSalesCount ?? 0,
     aov: totalSalesCount && totalSalesCount > 0 ? totalRevenue / totalSalesCount : 0,
-    repurchaseRate,
+    purchaseFrequency,
+    repurchaseRate: purchaseFrequency,
   };
 }

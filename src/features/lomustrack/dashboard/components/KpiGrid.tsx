@@ -26,7 +26,7 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
   const revenue = kpis.total_revenue - taxDeduction;
   const profit = kpis.profit - taxDeduction - opDeduction;
   const profitMargin = revenue > 0 ? (profit / revenue) * 100 : 0;
-  const roas = kpis.total_spend > 0 ? revenue / kpis.total_spend : 0;
+  const roas = kpis.total_spend > 0 ? kpis.total_revenue / kpis.total_spend : 0;
 
   // Check if there's any data
   const hasData = kpis.total_revenue > 0 || kpis.total_spend > 0 || kpis.total_sales > 0;
@@ -34,7 +34,6 @@ export function KpiGrid({ kpis, taxEnabled, taxRate, opCostsEnabled, opCostsTota
   const revenueLabel = [
     "Faturamento Líquido",
     taxEnabled ? "- impostos" : "",
-    opCostsEnabled ? "- custos" : "",
   ]
     .filter(Boolean)
     .join(" ");

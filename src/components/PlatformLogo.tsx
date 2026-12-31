@@ -73,12 +73,7 @@ export function PlatformLogo({ platform, size = "md", showLabel = true }: Platfo
     );
   }
 
-  return (
-    <div className="flex items-center gap-1.5">
-      <img src={config.logo!} alt={config.label} className={`${sizeMap[size]} object-contain`} />
-      {showLabel && <span className={`${textMap[size]} font-semibold`}>{config.label}</span>}
-    </div>
-  );
+  return null;
 }
 
 export { PLATFORM_CONFIG, type Platform };

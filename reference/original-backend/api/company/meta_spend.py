@@ -23,13 +23,16 @@ ACCOUNT_FIELDS = ",".join([
 async def fetch_monthly_spend(
     db: Session,
     year: int,
+    company_id: int,
 ) -> dict[int, dict]:
     """
-    Busca spend mensal da Meta Ads para o ano inteiro.
+    Busca spend mensal da Meta Ads para o ano inteiro da empresa informada.
     Retorna dict: { month_num: { spend, clicks, impressions } }
     """
     fb = db.query(FacebookAccount).filter(
-        FacebookAccount.token_valid.is_(True)
+        FacebookAccount.company_id == company_id,
+        FacebookAccount.token_valid.is_(True),
+        FacebookAccount.is_active != False,
     ).first()
     if not fb:
         return {}

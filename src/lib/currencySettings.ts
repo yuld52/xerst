@@ -6,14 +6,14 @@ export const CURRENCIES: Record<
   CurrencyCode,
   { label: string; symbol: string; rate: number; prefix: boolean }
 > = {
-  MZN: { label: "Metical (MZN)", symbol: "MT", rate: 13, prefix: false },
+  MZN: { label: "Metical (MZN)", symbol: "MT", rate: 11.25, prefix: false },
   BRL: { label: "Real (BRL)", symbol: "R$", rate: 1, prefix: true },
   // Keep display conversion aligned with backend normalization to MZN:
-  // 1 BRL = 13 MZN, 1 USD = 64 MZN, and 1 EUR = 70 MZN.
-  USD: { label: "Dólar (USD)", symbol: "US$", rate: 13 / 64, prefix: true },
-  EUR: { label: "Euro (EUR)", symbol: "€", rate: 13 / 70, prefix: true },
-  ZAR: { label: "Rand (ZAR)", symbol: "R", rate: 3.3, prefix: true },
-  AOA: { label: "Kwanza (AOA)", symbol: "Kz", rate: 165, prefix: false },
+  // 1 BRL = 11.25 MZN, 1 USD = 63.76 MZN, and 1 EUR = 67.95 MZN.
+  USD: { label: "Dólar (USD)", symbol: "US$", rate: 11.25 / 63.76, prefix: true },
+  EUR: { label: "Euro (EUR)", symbol: "€", rate: 11.25 / 67.95, prefix: true },
+  ZAR: { label: "Rand (ZAR)", symbol: "R", rate: 3.15, prefix: true },
+  AOA: { label: "Kwanza (AOA)", symbol: "Kz", rate: 161.4, prefix: false },
 };
 
 const KEY = "display_currency";

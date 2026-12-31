@@ -14,7 +14,6 @@ from database.models.campaign_tag import CampaignTag
 from database.models.campaign_marker import CampaignMarker, MarkerType
 from database.models.gemini_account import GeminiAccount
 from database.models.campaign_action import CampaignAction, ActionType
-from database.models.stripe_account import StripeAccount
 from database.models.product_alias import ProductAlias
 from database.models.utm_click import UTMClick, UTMConversion
 from database.models.api_credential import ApiCredential
@@ -56,7 +55,6 @@ __all__ = [
     "GeminiAccount",
     "CampaignAction",
     "ActionType",
-    "StripeAccount",
     "ProductAlias",
     "UTMClick",
     "UTMConversion",

@@ -32,7 +32,7 @@ const MAX_HALF_H = SVG_H / 2 - 10; // max half-height of the shape
 const MIN_HALF_H = 4; // min so the tip never collapses to zero
 
 export function buildFunnelGeometry(values: number[], stageCount: number): FunnelGeometry {
-  if (stageCount === 0) {
+  if (stageCount === 0 || values.length === 0) {
     return {
       svgWidth: SVG_W,
       svgHeight: SVG_H,
@@ -48,7 +48,8 @@ export function buildFunnelGeometry(values: number[], stageCount: number): Funne
 
   // Compute the vertical half-height for each stage (centered)
   const stagePoints = values.map((v, i) => {
-    const halfH = Math.max((v / maxValue) * MAX_HALF_H, MIN_HALF_H);
+    const safeVal = Math.max(v, 0);
+    const halfH = Math.max((safeVal / maxValue) * MAX_HALF_H, MIN_HALF_H);
     const cx = stageWidth * i + stageWidth / 2;
     return { cx, topY: CENTER_Y - halfH, bottomY: CENTER_Y + halfH };
   });
@@ -58,8 +59,8 @@ export function buildFunnelGeometry(values: number[], stageCount: number): Funne
   // Build bottom edge path (right → left, mirrored)
   const botPts = stagePoints.map((p) => ({ x: p.cx, y: p.bottomY })).reverse();
 
-  const buildCurve = (pts: { x: number; y: number }[], startCmd: string): string => {
-    let d = `${startCmd} ${pts[0].x} ${pts[0].y}`;
+  const buildCurve = (pts: { x: number; y: number }[], includeStart: boolean): string => {
+    let d = includeStart ? `M ${pts[0].x} ${pts[0].y}` : "";
     for (let i = 1; i < pts.length; i++) {
       const prev = pts[i - 1];
       const curr = pts[i];
@@ -70,9 +71,9 @@ export function buildFunnelGeometry(values: number[], stageCount: number): Funne
   };
 
   const pathD =
-    buildCurve(topPts, "M") +
+    buildCurve(topPts, true) +
     ` L ${botPts[0].x} ${botPts[0].y}` +
-    buildCurve(botPts, "").replace(/^[ML] \d+\.?\d* \d+\.?\d* ?/, "") +
+    buildCurve(botPts, false) +
     " Z";
 
   const gradientStops = Array.from({ length: stageCount }, (_, i) => ({

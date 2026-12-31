@@ -28,9 +28,7 @@ function formatDuration(seconds: number): string {
 
 function formatPlays(n: number | undefined | null): string {
   const val = n ?? 0;
-  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
-  if (val >= 1_000) return `${(val / 1_000).toFixed(1)}k`;
-  return String(val);
+  return val.toLocaleString("pt-BR");
 }
 
 export function DefineVideoModal({

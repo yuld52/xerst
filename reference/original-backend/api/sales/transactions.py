@@ -10,8 +10,9 @@ from database.models.webhook_endpoint import WebhookEndpoint
 from database.models.product import Product
 from database.models.product_items import Upsell
 from database.core.timezone import now_sp, SP_ZONE
-from api.auth.deps import get_current_user, get_company_id
+from api.auth.deps import get_company_id
 from api.products.alias_helper import get_product_names_for_filter, get_upsell_name_for_filter
+from services.currency import BASE_MZN_PER_BRL
 
 router = APIRouter(prefix="/sales", tags=["sales"])
 
@@ -158,8 +159,8 @@ def sales_summary(
     pending = query.filter(Transaction.status == TransactionStatus.PENDING).count()
     trial = query.filter(Transaction.status == TransactionStatus.TRIAL).count()
 
-    revenue = db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(
-        Transaction.id.in_([t.id for t in approved_q.all()])
+    revenue = approved_q.with_entities(
+        func.coalesce(func.sum(Transaction.amount), 0)
     ).scalar()
 
     avg_ticket = (float(revenue) / approved) if approved > 0 else 0
@@ -176,32 +177,50 @@ def sales_summary(
 @router.get("/filter-options")
 def filter_options(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    company_id: int = Depends(get_company_id),
 ):
-    """Retorna opções dinâmicas para os selects de filtro."""
-    products = db.query(Product.id, Product.name).order_by(Product.name).all()
+    """Retorna opções dinâmicas para os selects de filtro da empresa."""
+    products = (
+        db.query(Product.id, Product.name)
+        .filter(Product.company_id == company_id)
+        .order_by(Product.name)
+        .all()
+    )
     campaigns = (
         db.query(Transaction.utm_campaign)
-        .filter(Transaction.utm_campaign.isnot(None), Transaction.utm_campaign != "")
+        .filter(
+            Transaction.company_id == company_id,
+            Transaction.utm_campaign.isnot(None),
+            Transaction.utm_campaign != "",
+        )
         .distinct()
         .all()
     )
     platforms = (
         db.query(Transaction.platform)
-        .filter(Transaction.platform.isnot(None))
+        .filter(
+            Transaction.company_id == company_id,
+            Transaction.platform.isnot(None),
+        )
         .distinct()
         .all()
     )
 
-    platform_labels = {"kiwify": "Kiwify", "payt": "PayT", "api": "API"}
+    platform_labels = {"kiwify": "Kiwify", "payt": "PayT", "hotmart": "Hotmart", "api": "API"}
 
-    # Contas: todos os webhook endpoints cadastrados
-    accounts = db.query(WebhookEndpoint).order_by(WebhookEndpoint.name).all()
+    # Contas: webhook endpoints cadastrados da empresa
+    accounts = (
+        db.query(WebhookEndpoint)
+        .filter(WebhookEndpoint.company_id == company_id)
+        .order_by(WebhookEndpoint.name)
+        .all()
+    )
 
-    # Upsells agrupados por produto
+    # Upsells agrupados por produto da empresa
     upsells = (
         db.query(Upsell.id, Upsell.name, Upsell.product_id, Product.name.label("product_name"))
         .join(Product, Upsell.product_id == Product.id)
+        .filter(Product.company_id == company_id)
         .order_by(Product.name, Upsell.name)
         .all()
     )
@@ -240,7 +259,7 @@ def _serialize(t: Transaction) -> dict:
         "platform": t.platform.value,
         "status": t.status.value,
         "amount": t.amount,
-        "amount_mzn": getattr(t, "amount_mzn", None) if getattr(t, "amount_mzn", None) is not None else round(t.amount * 13, 2),
+        "amount_mzn": getattr(t, "amount_mzn", None) if getattr(t, "amount_mzn", None) is not None else round(t.amount * BASE_MZN_PER_BRL, 2),
         "original_currency": getattr(t, "original_currency", "BRL") or "BRL",
         "original_amount": getattr(t, "original_amount", None) if getattr(t, "original_amount", None) is not None else t.amount,
         "customer_email": t.customer_email,

@@ -12,7 +12,7 @@ interface NotificationBellProps {
 }
 
 export function NotificationBell({ className }: NotificationBellProps) {
-  const { permission, isSubscribed, isDemo, requestPermission, unsubscribe } =
+  const { permission, isSubscribed, requestPermission, unsubscribe } =
     usePushNotifications();
 
   const [loading, setLoading] = useState(false);
@@ -100,12 +100,6 @@ export function NotificationBell({ className }: NotificationBellProps) {
                 ⚠️ Permissão bloqueada pelo navegador. Permita notificações nas configurações do
                 site (no ícone de cadeado na barra de endereço).
               </div>
-            )}
-
-            {isDemo && (
-              <p className="text-[11px] text-muted-foreground leading-tight">
-                Modo demonstração: os avisos aparecem neste navegador.
-              </p>
             )}
           </div>
         </div>

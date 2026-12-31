@@ -6,7 +6,7 @@ import { BellIcon, BellAlertIcon } from "@heroicons/react/24/outline";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 export function PushNotificationSettings() {
-  const { permission, isSubscribed, isDemo, requestPermission, unsubscribe } =
+  const { permission, isSubscribed, requestPermission, unsubscribe } =
     usePushNotifications();
 
   const handleToggle = async (enabled: boolean) => {
@@ -39,9 +39,7 @@ export function PushNotificationSettings() {
           <div className="space-y-0.5">
             <Label htmlFor="push-notifications">Ativar notificações de vendas</Label>
             <p className="text-sm text-muted-foreground">
-              {isDemo
-                ? "Na demonstração, os avisos aparecem neste navegador"
-                : "Funciona mesmo com o app fechado"}
+              Funciona mesmo com o app fechado
             </p>
           </div>
           <Switch
